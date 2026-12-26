@@ -19,14 +19,35 @@ function heart(){
 }
 $('cheer').onclick=()=>{const d=bj(Date.now()).slice(0,10);if(!days.includes(d))days.push(d);heart();try{localStorage.setItem('kk-heart',JSON.stringify(days))}catch{$('days').textContent='本次应援已点亮，当前浏览器无法保存记录'}};heart();
 let rows=archive.slice(),filter=0,limit=8,on=null;
+const covers={'1343012734154641408':5,'1341161400241557504':8,'1338652566721728512':10,'1337861810838900736':13,'1336450537752432640':14,'1334292929989906432':18,'1332116126210789376':21};
+let saved={},playing=null;
+try{saved=JSON.parse(localStorage.getItem('kk-library')||'{}')||{}}catch{}
+function storeLibrary(){
+ try{localStorage.setItem('kk-library',JSON.stringify(saved))}catch{$('notice').textContent='浏览器无法保存，记录仅本次有效'}
+}
+$('month').onchange=()=>{limit=8;render()};
 function render(){
- const q=$('search').value.trim().toLowerCase();
- const list=rows.filter(x=>(!filter||(filter===2?x.kind===2:x.kind!==2))&&(x.date+' '+x.title).toLowerCase().includes(q));
+ const q=$('search').value.trim().toLowerCase(),month=$('month').value;
+ const months=[...new Set(rows.map(x=>x.date.slice(0,7)))];
+ if($('month').options.length!==months.length+1){
+  $('month').length=1;for(const m of months)$('month').add(new Option(m,m));$('month').value=month
+ }
+ const list=rows.filter(x=>[true,x.kind!==2,x.kind===2,saved[x.id]?.fav,saved[x.id]?.at>0][filter]&&x.date.startsWith(month)&&(x.date+' '+x.title).toLowerCase().includes(q));
+ if(filter===4)list.sort((a,b)=>saved[b.id].when-saved[a.id].when);
  $('records').replaceChildren();
  for(const x of list.slice(0,limit)){
-  const a=el($('records'),'article','');a.className='record';el(a,'time',x.date.slice(0,16));el(a,'em',x.kind===2?'电台':'视频');el(a,'strong',x.title);el(a,'span',x.duration);el(a,'button','▶　播放').onclick=()=>play(x)
+  const state=saved[x.id]||{},a=el($('records'),'article',''),b=el(a,'button',''),c=el(b,'div',''),pic=covers[x.id];
+  b.className='tile';c.className='art';
+  if(pic){const img=el(c,'img','');img.alt='';img.src='assets/kk-'+pic+'.jpg'}
+  else el(c,'i',x.kind===2?'FM 10.06':x.date.slice(5,10).replace('-','.'));
+  el(c,'em',x.kind===2?'电台':'视频');el(c,'span',x.duration);el(c,'b','▶');
+  if(state.at){const bar=el(c,'progress','');bar.max=state.total||state.at;bar.value=state.at}
+  el(b,'strong',x.title);el(b,'time',x.date.slice(0,16)+(state.at?' · 续播 '+Math.floor(state.at/60)+':'+String(state.at%60).padStart(2,'0'):''));
+  b.onclick=()=>play(x);
+  const fav=el(a,'button',state.fav?'♥':'♡');fav.className='fav';fav.title=state.fav?'取消收藏':'收藏';fav.setAttribute('aria-label',fav.title+' '+x.title);
+  fav.onclick=()=>{state.fav=!state.fav;saved[x.id]=state;storeLibrary();render()}
  }
- if(!list.length)el($('records'),'p','没有匹配的回放，试试其他日期或标题。');
+ if(!list.length)el($('records'),'p',filter===3?'没有符合条件的收藏。点封面右上角的心形收藏回放。':filter===4?'暂无符合条件的续播记录。':'没有匹配的回放，试试其他日期或标题。');
  $('more').hidden=limit>=list.length
 }
 $('search').oninput=()=>{limit=8;render()};$('more').onclick=()=>{limit+=12;render()};
@@ -72,15 +93,18 @@ async function refresh(){
 }
 $('watch').onclick=()=>play(on||rows[0]);$('refresh').onclick=refresh;
 render();refresh();setInterval(()=>{if(!document.hidden)check()},90000);
-api('posts/api/v1/posts/timeline/home',{userId:Number(uid),nextId:0,limit:6}).then(d=>{
- const box=$('posts');box.replaceChildren();
- for(const item of d.postsInfo){const x=item.postsInfo;if(String(x.userId)!==uid)continue;
- const a=el(box,'article','');el(a,'time',bj(x.createAt).slice(0,16));el(a,'p',(x.previewText||x.title||'').replace(/<br\s*\/?>/gi,'\n').replace(/<\/?[a-z][^>]*>/gi,'').trim()||'图片动态，请在口袋48查看');el(a,'small','♡ '+(x.likeCount??'—')+'　·　评论 '+(x.commentCount??'—'))}
- if(!box.children.length)box.textContent='暂无公开动态'
-}).catch(()=>{$('posts').textContent='暂时无法读取动态，请稍后刷新。'});
 const player=$('player'),v=$('video'),box=$('lines');
 let hls=null,ticket=0,comments=[],visible=[],active=-1;
+function remember(done=false){
+ if(!playing||!Number.isFinite(v.duration)||!v.duration||(!done&&v.currentTime<1))return;
+ const item=saved[playing]||={};
+ item.at=done||v.currentTime>=v.duration-1?0:Math.floor(v.currentTime);item.total=v.duration;item.when=Date.now();storeLibrary()
+}
+v.onpause=()=>remember();v.onended=()=>{remember(true);playing=null;render()};
+window.addEventListener('pagehide',()=>remember());
 function reset(){
+ remember();playing=null;render();
+
  ticket++;hls?.destroy();hls=null;v.onerror=v.onplaying=v.onloadedmetadata=null;v.pause();v.removeAttribute('src');v.load();
  comments=[];visible=[];active=-1;box.replaceChildren();$('overlay').textContent='';$('nick').value=''
 }
@@ -92,7 +116,7 @@ function sync(){
  if(active!==j){box.children[active]?.classList.remove('active');active=j;const b=box.children[j];if(b){b.classList.add('active');box.scrollTop+=b.getBoundingClientRect().top-box.getBoundingClientRect().top-box.clientHeight*.35}}
  $('overlay').textContent=visible.slice(Math.max(0,lo-3),lo).filter(x=>v.currentTime-x.t<5).map(x=>x.text).join('\n')
 }
-v.ontimeupdate=sync;
+v.ontimeupdate=()=>{sync();if(playing&&Date.now()-(saved[playing]?.when||0)>5000)remember()};
 function draw(){
  visible=comments.filter(x=>!$('nick').value.trim()||x.nick===$('nick').value.trim());active=-1;
  const f=document.createDocumentFragment();
@@ -123,7 +147,11 @@ async function play(x){
  if(u.protocol!=='https:'||!u.hostname.endsWith('.48.cn')||u.username||u.password)throw Error();
  v.onerror=()=>status('播放源不可用，请重试或使用口袋48。');
  v.onplaying=()=>status(x.now?'正在直播':'点击弹幕可跳到对应时间');
- v.onloadedmetadata=()=>v.play().catch(()=>status('请点击视频内的播放键'));
+ v.onloadedmetadata=()=>{
+ if(id!==ticket)return;
+ if(!x.now){playing=x.id;const at=saved[x.id]?.at;if(at&&at<v.duration-1)v.currentTime=at}
+ v.play().catch(()=>status('请点击视频内的播放键'))
+ };
  if(/\.m3u8$/i.test(u.pathname)&&window.Hls?.isSupported()){
   hls=new Hls({enableWorker:false,maxBufferLength:25});hls.on(Hls.Events.ERROR,(_,e)=>{if(e.fatal)status('播放源加载失败，请重试或使用口袋48。')});hls.loadSource(u.href);hls.attachMedia(v)
  }else if(/\.(mp4|m4a|aac|mp3)$/i.test(u.pathname)||(/\.m3u8$/i.test(u.pathname)&&v.canPlayType('application/vnd.apple.mpegurl')))v.src=u.href;
@@ -149,9 +177,101 @@ const album=[...Object.keys(sources),...pics.map(p=>'kewei-'+p+'.png')];let inde
 function show(i){
  index=(i+album.length)%album.length;const name=album[index];
  $('large').src='assets/'+name;$('caption').textContent=(index<5?'官方写真':index<12?'直播封面':'原站写真')+' · '+(index+1)+' / '+album.length;
+ $('savePic').href=$('large').src;$('savePic').download='郑柯炜-'+name;
  $('source').href=sources[name]||$('large').src;
  if(!$('light').open)$('light').showModal()
 }
 album.forEach((name,i)=>{const b=el($('gallery'),'button',''),img=el(b,'img','');img.loading='lazy';img.alt='郑柯炜写真 '+(i+1);img.src='assets/'+name;b.onclick=()=>show(i)});
 $('prev').onclick=()=>show(index-1);$('next').onclick=()=>show(index+1);$('exit').onclick=()=>$('light').close();
 $('light').onkeydown=e=>{if(e.key==='ArrowRight')show(index+1);if(e.key==='ArrowLeft')show(index-1)};
+
+const schedule=$('schedule'),today=bj(Date.now()).slice(0,10);
+const panels=[...document.querySelectorAll('main>section')];
+function route(){
+ const hash=location.hash.slice(1),id=hash==='weibo'?'news':panels.some(x=>x.id===hash)?hash:'home';
+ for(const panel of panels)panel.hidden=panel.id!==id;
+ const links=document.querySelectorAll('nav a');
+ for(const link of links){
+  if(link.hash==='#'+id){link.setAttribute('aria-current','page');document.title=link.textContent+' · 郑柯炜应援站'}
+  else link.removeAttribute('aria-current')
+ }
+ document.querySelector('main').classList.add('ready');
+ for(const dialog of document.querySelectorAll('dialog[open]'))dialog.close();
+ if(id==='live')render();
+ window.scrollTo({top:0,behavior:'instant'})
+}
+window.addEventListener('hashchange',route);
+route();
+$('dateTag').textContent=today.replaceAll('-','.')+'　 /　 TODAY';
+function countdown(id,md){
+ const y=Number(today.slice(0,4)),target=(today.slice(5)>md?y+1:y)+'-'+md;
+ const days=(Date.parse(target)-Date.parse(today))/86400000;
+ $(id).textContent=days?'还有 '+days+' 天':'就是今天！'
+}
+countdown('birth','10-06');countdown('anniv','04-04');
+const events=[...schedule.querySelectorAll('.event')].map(node=>{
+ const start=node.querySelector('time').dateTime,title=node.querySelector('h3').textContent;
+ return {node,start,title,day:start.slice(0,10)}
+}).sort((a,b)=>a.start.localeCompare(b.start));
+const next=events.find(x=>Date.parse(x.start)>=Date.now());
+$('coming').textContent=next?next.day.slice(5).replace('-','.')+' '+next.start.slice(11,16)+'　'+next.title:'暂无已确认的新行程';
+const cal=document.createElement('div');cal.className='calendar';
+schedule.querySelector('h2').after(cal);
+const calBody=el(cal,'div',''),agenda=el(cal,'div','');agenda.className='agenda';
+const topRow=el(calBody,'div','');topRow.className='row';
+const back=el(topRow,'button','‹'),monthTitle=el(topRow,'strong',''),forward=el(topRow,'button','›');
+back.setAttribute('aria-label','上个月');forward.setAttribute('aria-label','下个月');
+const grid=el(calBody,'div','');grid.className='monthgrid';
+const resetMonth=el(calBody,'button','回到本月');resetMonth.className='thisMonth';
+let monthView=today.slice(0,7);
+function monthShift(n){const d=new Date(monthView+'-01T00:00:00Z');d.setUTCMonth(d.getUTCMonth()+n);monthView=d.toISOString().slice(0,7);drawCalendar()}
+back.onclick=()=>monthShift(-1);forward.onclick=()=>monthShift(1);resetMonth.onclick=()=>{monthView=today.slice(0,7);drawCalendar()};
+function exportEvent(x){
+ const utc=t=>new Date(t).toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';
+ const summary=('郑柯炜 · '+x.title).replace(/\\/g,'\\\\').replace(/[,;]/g,'\\$&').replace(/[\r\n]+/g,' ');
+ const data=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//KK//Schedule//CN','BEGIN:VEVENT','UID:kk-'+utc(x.start)+'@zhengkeweitop','DTSTAMP:'+utc(Date.now()),'DTSTART:'+utc(x.start),'SUMMARY:'+summary,'END:VEVENT','END:VCALENDAR',''].join('\r\n');
+ const link=document.createElement('a');link.href=URL.createObjectURL(new Blob([data],{type:'text/calendar;charset=utf-8'}));link.download='郑柯炜-'+x.day+'.ics';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),3000)
+}
+for(const x of events){
+ const action=el(x.node.lastElementChild,'button','＋ 加入日历');action.onclick=()=>exportEvent(x);
+ if(Date.parse(x.start)<Date.now()){action.hidden=true;el(x.node.lastElementChild,'small','已过开始时间')}
+ x.node.remove()
+}
+function drawCalendar(selected=''){
+ grid.replaceChildren();agenda.replaceChildren();
+ const [y,m]=monthView.split('-').map(Number);
+ monthTitle.textContent=y+' 年 '+m+' 月';
+ const visible=events.filter(x=>x.day.startsWith(monthView));
+ for(const d of '一二三四五六日')el(grid,'small',d);
+ for(let i=0;i<(new Date(Date.UTC(y,m-1,1)).getUTCDay()+6)%7;i++)el(grid,'span','');
+ for(let n=1;n<=new Date(Date.UTC(y,m,0)).getUTCDate();n++){
+  const date=monthView+'-'+String(n).padStart(2,'0'),has=visible.some(x=>x.day===date);
+  const cell=el(grid,has?'button':'span',n);
+  if(date===today)cell.classList.add('today');
+  if(has){cell.classList.add('booked');cell.setAttribute('aria-label',date+' 查看行程');cell.onclick=()=>drawCalendar(date===selected?'':date)}
+  if(date===selected)cell.classList.add('chosen')
+ }
+ el(agenda,'label',selected?selected+'　 /　 当日行程':'本月行程　 /　 '+visible.length+' 场');
+ if(!visible.length)el(agenda,'p','本月暂无已确认的个人行程。');
+ for(const x of visible)if(!selected||selected===x.day)agenda.append(x.node)
+}
+drawCalendar();
+
+document.querySelectorAll('.accounts button').forEach(button=>{
+ const original=button.textContent;
+ const field=button.parentElement.querySelector(original==='复制昵称'?'strong':'span');
+ button.onclick=async()=>{
+  try{
+   await navigator.clipboard.writeText(field.textContent);
+   button.textContent='已复制';
+  }catch{
+   const range=document.createRange();
+   range.selectNodeContents(field);
+   const selection=window.getSelection();
+   selection.removeAllRanges();
+   selection.addRange(range);
+   button.textContent='已选中，请复制';
+  }
+  setTimeout(()=>button.textContent=original,2000);
+ };
+});

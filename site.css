@@ -17,3 +17,45 @@ dialog{background:#21181c;color:white;border:1px solid #ffffff22;padding:19px;bo
 :focus-visible{outline:3px solid #ffb5bb;outline-offset:3px}
 .red,.selected{background:#cc1831}.red:hover,.selected:hover{background:#d51a32}
 @media(max-width:420px){#live>.row:first-child{gap:4px}#live label{letter-spacing:1.2px;font-size:10px;white-space:nowrap}#refresh{white-space:nowrap;padding:9px 10px}.record button{min-height:42px}.filters button{padding:9px 17px}.visual{gap:10px}#thumbs img{width:52px;height:65px}figcaption{font-size:9px;letter-spacing:0;gap:2px}.stage{padding-inline:0}.actions{gap:8px}.actions button{padding:12px 15px}.bar{column-gap:2px}}
+
+.event{display:flex;align-items:center;gap:34px;border-left:3px solid #ff5363;background:linear-gradient(105deg,#4d1321,#211219);padding:24px;margin:18px 0 14px;color:#ead5d6;font-size:14px}.event time{font:bold 42px Georgia;color:#fff2e6}.event h3{font-size:21px;margin:5px 0;color:white}.event div:last-child{margin-left:auto}.event a{display:block;color:#ffb1ac;padding:6px}nav{gap:clamp(12px,2vw,34px)}
+@media(max-width:780px){.event{display:block;padding:18px}.event div:first-child{display:flex;align-items:center;gap:12px;margin-bottom:12px}.event div:last-child{display:flex;gap:10px;margin-top:12px}nav{gap:5px;font-size:12px}.event time{font-size:32px}.event h3{font-size:19px}}
+html{scroll-behavior:auto}main{min-height:calc(100svh - 155px)}main>section{animation:swap .3s ease-out}
+nav a{padding:9px 0;white-space:nowrap;color:#d4c5c9;border-bottom:2px solid transparent}
+nav a[aria-current]{color:#fff;border-color:#ff445a}
+.hero{background-size:cover;background-position:center}.stage{min-height:clamp(470px,65vh,690px);padding-block:40px}
+.brief{display:grid;grid-template-columns:1fr 1.3fr 1.3fr;gap:24px;padding:24px 3%;background:#180e14ed;border-top:1px solid #fa90934d;align-items:center}
+.brief h2{margin:0;font-size:24px}.brief a{min-width:0;border-left:1px solid #ffffff21;padding-left:22px}.brief small{margin:0 0 5px;color:#f5a0aa}.brief strong{display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#records{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px 18px}
+#records article{position:relative;min-width:0}.tile{width:100%;text-align:left;padding:0;border:0;border-radius:12px}
+.art{position:relative;overflow:hidden;aspect-ratio:1.55;background:linear-gradient(130deg,#7e203aab,#180d1fbd),url(assets/concert-stage-bg.png) center/cover;border-radius:12px;display:grid;place-items:center;color:#fff}
+.art img{width:100%;height:100%;position:absolute;object-fit:cover;object-position:center 30%;transition:transform .4s}.tile:hover img{transform:scale(1.055)}.art i{font:italic 40px Georgia;color:#ffddd7}.art b,.art em,.art span,.fav{position:absolute;background:#170912b8;color:#fff;border:0;font:12px Arial;padding:5px 8px;border-radius:6px}
+.art em{left:9px;top:10px}.art span{bottom:10px;right:9px}.art b{left:10px;bottom:10px;border-radius:50%;width:28px;height:28px;display:grid;place-items:center}.fav{right:7px;top:6px;font-size:21px;border-radius:50%;width:36px;height:36px;padding:0;color:#ffd8de}.fav:hover{background:#c31b3a;color:white}
+progress{position:absolute;bottom:0;width:100%;height:6px;accent-color:#ff384b}.tile strong,.tile time{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tile strong{margin:10px 0 3px}.tile time{color:#bfaeb1;font-size:12px}
+.filters{justify-content:flex-start;flex-wrap:wrap}.filters input{margin-left:auto}select{font:inherit;color:#ffe9eb;background:#1c1217;border:1px solid #ffffff40;border-radius:30px;padding:10px 15px}.filters button{padding:8px 15px}
+.calendar{display:grid;grid-template-columns: minmax(300px,36%) 1fr;gap:34px;margin:27px 0;align-items:start}.calendar>div:first-child{background:#21161b;padding:18px;border-radius:14px}.calendar .row button,.thisMonth{padding:3px 13px}.calendar .row button{font-size:19px}.monthgrid{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;gap:5px;margin:18px 0}.monthgrid>*{padding:0;line-height:39px;margin:0;border:0}.monthgrid .booked{background:#802238}.monthgrid .chosen{background:#cf1c3c}.monthgrid .today{outline:1px solid #f89fa3;border-radius:22px}.thisMonth{font-size:13px}.agenda .event{gap:18px;padding:19px}.agenda .event time{font-size:32px}.agenda button{font-size:13px;margin-top:9px;padding:7px 12px;white-space:nowrap}
+.showcase{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin:24px 0}.showcase a{padding:clamp(24px,4vw,50px);border-radius:16px;background:linear-gradient(90deg,#150410fa,#280817bb,#1a06156b),url(assets/concert-stage-bg.png) center/cover}.showcase a+a{background-position:80% 35%}.showcase h3{font-size:clamp(24px,3vw,36px);margin:50px 0 0}.showcase b{display:inline-block;font-size:14px;margin-top:30px;color:#ffb5b9}.showcase small{color:#ffcece}
+.dates{margin:28px 0}.dates b{font-size:24px}.timeline a{display:block;padding:14px;border-left:2px solid #ed4150}.timeline time{color:#ffa3aa;margin-right:24px}#savePic{color:#ffc3ca}#about{max-width:840px}#about p,#album p{color:#dfccd2}#news{background:none}
+@media(max-width:960px){#records{grid-template-columns:repeat(3,minmax(0,1fr))}.agenda .event{display:block}.agenda .event div:last-child{margin-top:12px}.filters input{margin:0}.bar{gap:9px}nav{gap:12px}}
+@media(max-width:780px){.calendar,.showcase{grid-template-columns:1fr}.calendar{gap:20px}.bar{flex-wrap:wrap;height:auto;padding-block:10px}nav{width:100%;order:3;justify-content:space-between;font-size:14px;gap:4px}nav a{padding:4px 0}.brief{gap:11px;padding:16px 4%;grid-template-columns:1fr 1fr}.brief div{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between}.brief label{font-size:10px}.brief h2{font-size:18px}.brief a{padding:0;border:0;font-size:13px}.brief small{font-size:12px}.filters{display:grid;grid-template-columns:auto 1fr;gap:10px}.filters input{width:100%}.filters select,.filters input{padding:9px;font-size:13px}#chips{grid-column:1/-1;display:flex;justify-content:space-between}#chips button{font-size:13px;padding:8px 10px;margin:0}#records{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 10px}.tile strong{font-size:14px}.tile time{font-size:11px}.art i{font-size:23px}.art{aspect-ratio:1.25}.timeline time{display:block}.agenda .event div:last-child{flex-wrap:wrap;align-items:center}.agenda .event button{margin:0}.showcase h3{margin-top:20px}}
+@media(max-width:680px){.stage{padding-block:20px;gap:12px}figure{width:min(51vw,215px)}.stage h1{font-size:46px}.brief{margin-top:8px}.art em{left:5px;top:6px}.art span{font-size:11px;right:5px}.stage small{margin-top:8px}.content h2{font-size:26px}.calendar .row{gap:4px}}
+@media(prefers-reduced-motion:reduce){main>section{animation:none}}
+
+main>section{scroll-margin-top:130px}.dates>div{padding:20px;background:#281720;flex:1 1 210px;border-radius:10px}#records>p{grid-column:1/-1}.brief strong{font-weight:500}.dates time{color:#ffadb2}
+
+.self-intro{flex:1 0 100%;background:#21161b;border:1px solid #ffffff1f;border-radius:12px;padding:20px}.self-intro time{color:#ffadb2}.self-intro h3{margin:0}.self-intro p{margin:8px 0}
+
+.news-card{flex:1 1 210px}.news-card time{display:block;margin-bottom:8px}
+
+.portraitBio{display:grid;grid-template-columns:29% 1fr;gap:6%;align-items:center;margin:22px 0 28px}
+.portraitBio img{width:100%;border-radius:12px;aspect-ratio:4/5;object-fit:cover;object-position:50% 22%}
+.portraitBio h3{font-size:30px;margin:0}.portraitBio p{margin:0 0 18px}
+.facts,.favorites{display:grid;gap:14px;grid-template-columns:4em 1fr 4em 1fr;margin:0}
+.favorites{grid-template-columns:5em 1fr;border-block:1px solid #ffffff21;padding:22px 0}
+#about dt{color:#ffabb1}#about dd{margin:0}.facts i{display:inline-block;width:11px;height:11px;background:#f1223a;border-radius:50%;margin-right:7px}
+@media(max-width:630px){.portraitBio{display:block}.portraitBio img{float:right;width:78px;margin-left:6px}.portraitBio p{font-size:12px}.facts{clear:both;padding-top:16px;font-size:13px;gap:12px 5px;grid-template-columns:3.3em 1fr 3.3em 1fr}.favorites{font-size:14px;gap:12px}}
+
+.accounts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,275px),1fr));gap:16px;margin:22px 0 36px}
+.accounts article{padding:22px;background:linear-gradient(135deg,#391721,#20141c);border:1px solid #ffffff1c;border-radius:14px}
+.accounts small{margin:0 0 12px;color:#ffadb1}.accounts strong,.accounts span{display:block}.accounts strong{font-size:18px}.accounts span{color:#e1c6cb;margin:4px 0 20px;user-select:all}.accounts button,.accounts a{font-size:14px}.accounts button{padding:8px 14px;margin-right:16px}.accounts a{color:#ffc2c9}
+.showcase a:nth-child(3n+2){background-image:linear-gradient(110deg,#290e1afa,#340d23aa),url(assets/concert-stage-bg.png)}.showcase a:nth-child(3n){background-position:center bottom}

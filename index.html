@@ -1,32 +1,78 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer">
 <title>郑柯炜应援站 · KEWEI LIVE</title>
-<link rel="stylesheet" href="site.css">
-<header><div class="wrap bar"><a href="#" class="brand"><i>KK</i> 郑柯炜应援站</a><nav><a href="#live">直播回放</a><a href="#album">写真集</a><a href="#news">口袋动态</a><a href="#about">关于柯柯</a></nav><button id="cheer">♡　今日应援</button></div></header>
-<main>
-<section class="hero"><div class="wrap stage">
+<link rel="stylesheet" href="site.css"><style>main>section[hidden]{display:none}main:not(.ready)>section:not(#home){display:none}</style>
+<header><div class="wrap bar"><a href="#home" class="brand"><i>KK</i> 郑柯炜应援站</a><nav aria-label="主导航"><a href="#home">首页</a><a href="#schedule">行程</a><a href="#live">直播</a><a href="#stage">舞台</a><a href="#album">写真</a><a href="#news">动态</a><a href="#about">关于</a></nav><button id="cheer">♡　今日应援</button></div></header>
+<main tabindex="-1">
+<section class="hero" id="home"><div class="wrap stage">
 <div class="bio"><label>SNH48　 /　 TEAM HII</label><h1>郑柯炜</h1><div class="en">Zheng Kewei<span>✦</span></div>
 <p>10.06　 ·　 SNH48 二十三期生</p>
-<div class="actions"><button class="red" id="watch">▶　播放最新回放</button><a href="#live">全部回放　↓</a></div><small id="signal" role="status">正在查询口袋48…</small></div>
+<div class="actions"><button class="red" id="watch">▶　播放最新回放</button><a href="#live">回放馆　→</a></div><small id="signal" role="status">正在查询口袋48…</small></div>
 <div class="visual"><figure><img id="mainPic" src="assets/kewei-stage.png" alt="郑柯炜"><figcaption>KEWEI　 /　 PHOTO DIARY <b id="num">01　/　03</b></figcaption></figure><div id="thumbs"></div></div>
-</div></section>
-<section class="wrap content" id="live"><div class="row"><div><label>01　 /　 LIVE ARCHIVE</label><h2>直播回放</h2></div><button id="refresh">↻　刷新直播状态</button></div>
-<div class="row filters"><div id="chips"><button class="selected">全部</button><button>视频</button><button>电台</button></div><input type="search" id="search" placeholder="搜索标题或日期" aria-label="搜索标题或日期"></div>
+</div><div class="wrap brief"><div><label id="dateTag"></label><h2>今日柯柯</h2></div><a href="#schedule"><small>近期行程　↗</small><strong id="coming"></strong></a><a href="#news"><small>本人公开消息　↗</small><strong id="recent">12.15　浙江卫视跨年阵容官宣</strong></a></div></section>
+<section class="wrap content" id="schedule">
+<label>01　 /　 SCHEDULE</label><h2>郑柯炜个人行程</h2>
+<div class="event"><div><time datetime="2026-12-26T19:45:00+08:00">12.26</time><br>2026　周六</div>
+<div><label>云握　·　SNH48-郑柯炜</label><h3>《无限青春》云握手会</h3>
+19:45 活动开始　·　当日 00:00 开放预约</div>
+<div>来源　口袋48预约页<small>排队情况请在 App 内查看</small></div></div>
+<div class="event"><div><time datetime="2026-12-31T19:30:00+08:00">12.31</time><br>2026　周四</div>
+<div><label>外务　·　本人微博确认</label><h3>浙江卫视跨年演唱会</h3>
+衢州体育中心体育场　·　晚会 19:30 开场</div>
+<div><a href="https://www.sina.cn/news/detail/5376358508921501.html" target="_blank" rel="noreferrer">本人微博 ↗</a>
+<a href="https://zjnews.zjol.com.cn/zjnews/202612/t20261213_32086233.shtml?v=1.0" target="_blank" rel="noreferrer">场地与时间 ↗</a></div></div>
+<small>北京时间　·　仅收录本人或官方确认的个人行程　·　核对日期 2026 年 12 月 26 日</small></section>
+<section class="wrap content" id="live"><div class="row"><div><label>02　 /　 LIVE ARCHIVE</label><h2>直播回放</h2></div><button id="refresh">↻　刷新直播状态</button></div>
+<div class="row filters"><div id="chips"><button class="selected">全部</button><button>视频</button><button>电台</button><button>收藏</button><button>继续看</button></div><select id="month" aria-label="按月份筛选"><option value="">所有月份</option></select><input type="search" id="search" placeholder="搜索标题或日期" aria-label="搜索标题或日期"></div>
 <div id="records"></div><button id="more">查看更多　＋</button><small id="notice"></small></section>
-<section class="wrap content" id="album"><label>02　 /　 PHOTO DIARY</label><h2>柯柯写真集</h2><div id="gallery"></div><dialog id="light"><div class="row"><button id="prev" aria-label="上一张">←</button><span id="caption"></span><button id="next" aria-label="下一张">→</button><button id="exit">关闭 ×</button></div><img id="large" alt="郑柯炜写真"><a id="source" target="_blank" rel="noreferrer">查看图片来源 ↗</a></dialog>
-<div class="social" id="weibo"><h3>柯学日志　·　微博精选</h3>
-<a href="https://www.sina.cn/media/9036309442" target="_blank" rel="noreferrer">@SNH48-郑柯炜 ↗</a>
-<a href="https://s.weibo.com/weibo?q=%23郑柯炜%5B超话%5D%23" target="_blank" rel="noreferrer">搜索微博超话 ↗</a></div>
+<section class="wrap content" id="stage"><label>03　 /　 ON STAGE</label><h2>舞台作品馆</h2>
+<div class="showcase">
+<a href="https://www.sina.cn/news/detail/5360459372823397.html" target="_blank" rel="noreferrer"><small>万圣节主题公演 · 舞台返图</small><h3>罗生门</h3>月夜南瓜争夺战<br><b>查看舞台记录　↗</b></a>
+<a href="https://www.sina.cn/news/detail/5347238614139483.html" target="_blank" rel="noreferrer"><small>中秋特别公演 · 舞台记录</small><h3>月下奇妙夜</h3>2026 年中秋特别公演<br><b>查看舞台记录　↗</b></a>
+<a href="https://www.sina.cn/news/detail/5343755525685909.html" target="_blank" rel="noreferrer"><small>联合生日公演 · 双曲回顾</small><h3>纯情主义 · 青涩的香蕉</h3>三人舞台与双人舞台<br><b>查看舞台记录　↗</b></a>
+<a href="https://www.sina.cn/news/detail/5330064096101088.html" target="_blank" rel="noreferrer"><small>年度青春盛典 · 个人直拍</small><h3>NO.1</h3>郑柯炜 Focus<br><b>查看舞台记录　↗</b></a>
+<a href="https://www.sina.cn/news/detail/5308403749489591.html" target="_blank" rel="noreferrer"><small>年度青春盛典 · 组合舞台</small><h3>青春的约定</h3>徐佳琳作品展演 · 郑柯炜参演<br><b>查看舞台记录　↗</b></a>
+<a href="https://www.sina.cn/news/detail/5300819744524305.html" target="_blank" rel="noreferrer"><small>超新星学院 · 组合舞台</small><h3>爱的幸运曲奇</h3>锋芒尽绽主题公演<br><b>查看舞台记录　↗</b></a>
+<a href="https://www.youtube.com/watch?v=WsWAlwVJsgM" target="_blank" rel="noreferrer"><small>2026.06.19　 /　 公演回放</small><h3>赫兹共振 2.0</h3>Team HII · 郑柯炜作品展演场<br><b>前往 YouTube　↗</b></a>
+
+<a href="https://www.bilibili.com/video/BV1WHxDzhEkX/" target="_blank" rel="noreferrer"><small>2025.10.06　 /　 组合舞台</small><h3>草莓味的颜色</h3>《B·RISE 梦之门》新生公演<br><b>前往哔哩哔哩　↗</b></a>
+<a href="https://www.bilibili.com/video/BV1nPLS6mEsy/" target="_blank" rel="noreferrer"><small>2026.05.20　 /　 公演片段</small><h3>新星闪耀计划</h3>锋芒尽绽晋级赛 · 郑柯炜片段<br><b>前往哔哩哔哩　↗</b></a>
+</div><p><a href="https://search.bilibili.com/all?keyword=郑柯炜%20直拍" target="_blank" rel="noreferrer">搜索更多郑柯炜直拍　↗</a></p></section>
+<section class="wrap content" id="album"><label>04　 /　 PHOTO DIARY</label><h2>写真与壁纸</h2><p>点击查看大图，可保存原图。直播封面按原始清晰度展示。</p><div id="gallery"></div><dialog id="light"><div class="row"><button id="prev" aria-label="上一张">←</button><span id="caption"></span><button id="next" aria-label="下一张">→</button><button id="exit">关闭 ×</button></div><img id="large" alt="郑柯炜写真"><a id="savePic" download>保存原图 ↓</a>　 <a id="source" target="_blank" rel="noreferrer">查看图片来源 ↗</a></dialog>
+</section>
+<section id="news"><div class="wrap content"><label>05　 /　 UPDATES</label><h2>关注柯柯</h2>
+<div class="accounts">
+<article><small>微博</small><strong>布丁布丁小布丁333</strong><span>SNH48-郑柯炜</span><button>复制昵称</button><a href="https://s.weibo.com/user?q=布丁布丁小布丁333" target="_blank" rel="noreferrer">搜用户 ↗</a></article>
+<article><small>抖音</small><strong>snh48郑柯炜</strong><span>kkkOwO333</span><button>复制抖音号</button><a href="https://www.douyin.com/search/kkkOwO333?type=user" target="_blank" rel="noreferrer">搜用户 ↗</a></article>
+<article><small>小红书</small><strong>咪咪喵喵在荧光棒海遨游</strong><span>42028119799</span><button>复制小红书号</button><a href="https://www.xiaohongshu.com/search_result?keyword=42028119799&amp;type=51" target="_blank" rel="noreferrer">搜用户 ↗</a></article>
+</div><h3>本人公开消息</h3>
 <div class="diary">
-<a href="https://www.sina.cn/news/detail/5376358508921501.html" target="_blank" rel="noreferrer"><time>2026.12.15　↗</time>浙江卫视跨年阵容官宣</a>
-<a href="https://www.sina.cn/news/detail/5311524605791006.html" target="_blank" rel="noreferrer"><time>2026.06.19　↗</time>年度青春盛典启动</a>
-<a href="https://www.sina.cn/news/detail/5284011229578497.html" target="_blank" rel="noreferrer"><time>2026.04.04　↗</time>加入 Team HII</a>
+<article class="self-intro news-card"><time>2026.12.15</time>浙江卫视跨年阵容官宣</article>
+<article class="self-intro news-card"><time>2026.06.19</time>年度青春盛典启动</article>
+<article class="self-intro news-card"><time>2026.04.04</time>加入 Team HII</article>
+</div>
 </div></section>
-<section id="news"><div class="wrap content"><label>03　 /　 POCKET 48</label><h2>口袋动态</h2><div id="posts">正在读取公开动态…</div></div></section>
-<section id="about" class="wrap content"><label>04　 /　 PROFILE</label><h2>关于柯柯</h2>
-<p>郑柯炜　 /　 SNH48 Team HII　 /　 生日 10 月 6 日　 /　 身高 162 cm</p>
-<p>喜欢看电影、吃好吃的、玩换装游戏。特长是手机快速打字、单手骑自行车和一下子睡很久。</p>
-<p id="days"></p><small>今日应援仅保存在此设备，每天一次，不计入口袋48官方数据。</small></section>
-</main><footer>KK　✦　郑柯炜非官方粉丝应援站　 ·　 直播与动态来自口袋48</footer>
+<section id="about" class="wrap content"><label>06　 /　 PROFILE</label><h2>关于柯柯</h2>
+<div class="portraitBio">
+<img src="assets/kk-0.jpg" alt="郑柯炜个人写真">
+<div><h3>郑柯炜</h3><p>SNH48　·　Team HII　·　二十三期生</p>
+<dl class="facts">
+<dt>昵称</dt><dd>柯柯</dd><dt>粉丝名</dt><dd>小火花</dd>
+<dt>生日</dt><dd>10 月 6 日</dd><dt>星座</dt><dd>天秤座</dd>
+<dt>身高</dt><dd>162 cm</dd><dt>血型</dt><dd>B 型</dd>
+<dt>出生地</dt><dd>浙江</dd><dt>应援色</dt><dd><i></i>红色</dd>
+</dl></div></div>
+<dl class="favorites">
+<dt>喜欢的事</dt><dd>看电影、吃好吃的、玩换装游戏，还有熬很久的夜。</dd>
+<dt>拿手本领</dt><dd>手机快速打字、单手骑自行车，一下子睡很久。</dd>
+<dt>口味偏好</dt><dd>爱吃麻辣鲜香的火锅，甜品喜欢小蛋糕和焦糖布丁。</dd>
+<dt>奶茶甜度</dt><dd>三分糖或微糖。</dd></dl>
+<div class="diary dates"><div><time>生日 · 10.06</time><b id="birth"></b></div><div><time>加入 Team HII 纪念日 · 04.04</time><b id="anniv"></b></div></div>
+<h3>成长轨迹</h3><div class="timeline">
+<a href="https://www.bilibili.com/video/BV1WHxDzhEkX/" target="_blank" rel="noreferrer"><time>2025.10.06</time>《B·RISE 梦之门》新生公演 ↗</a>
+<a href="https://www.sina.cn/news/detail/5284011229578497.html" target="_blank" rel="noreferrer"><time>2026.04.04</time>宣布加入 Team HII ↗</a>
+<a href="https://www.sina.cn/news/detail/5311524605791006.html" target="_blank" rel="noreferrer"><time>2026.06.19</time>年度青春盛典 · 《温室出逃》报到 ↗</a>
+</div><p id="days"></p><small>今日应援仅保存在此设备，每天一次，不计入口袋48官方数据。</small></section>
+</main><footer>KK　✦　郑柯炜非官方粉丝应援站　 ·　 直播与回放来自口袋48</footer>
 <dialog id="player"><div class="row"><strong id="title"></strong><button id="close">关闭 ×</button></div>
 <div class="layout"><div id="screen"><video controls playsinline id="video"></video><div id="overlay"></div></div><aside><b>回放弹幕</b><input id="nick" type="search" placeholder="筛选完整昵称" aria-label="筛选完整昵称"><div id="lines"></div></aside></div>
 <div class="row tools"><span id="tip"></span><button id="toggle">关闭画面弹幕</button></div></dialog>
