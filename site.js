@@ -92,6 +92,7 @@ async function refresh(){
  await check();$('refresh').disabled=false
 }
 $('watch').onclick=()=>play(on||rows[0]);$('refresh').onclick=refresh;
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});
 render();refresh();setInterval(()=>{if(!document.hidden)check()},90000);
 const player=$('player'),v=$('video'),box=$('lines');
 let hls=null,ticket=0,comments=[],visible=[],active=-1;
@@ -105,6 +106,7 @@ window.addEventListener('pagehide',()=>remember());
 function reset(){
  remember();playing=null;render();
 
+ $('external').hidden=true;$('external').replaceChildren();
  ticket++;hls?.destroy();hls=null;v.onerror=v.onplaying=v.onloadedmetadata=null;v.pause();v.removeAttribute('src');v.load();
  comments=[];visible=[];active=-1;box.replaceChildren();$('overlay').textContent='';$('nick').value=''
 }
@@ -143,7 +145,16 @@ async function play(x){
  const info=await api(live+'getLiveOne',{liveId:x.id});if(ticket!==id)return;
  if(String(info.user.userId)!==uid||String(info.liveId)!==x.id)throw Error();
  if(!x.now)chat(info.msgFilePath,id);
+ if(x.now&&Number(info.status)===3){status('本场直播已结束，请稍后刷新回放馆。');check();return}
  const u=new URL(info.playStreamPath);
+ if(x.now&&u.protocol==='rtmp:'&&u.hostname==='idol.tv.48.cn'&&!u.username&&!u.password){
+  const panel=$('external');panel.hidden=false;
+  el(panel,'p','本场使用 RTMP 直播，请在口袋48 搜索郑柯炜，或复制地址，在 VLC 中选择「媒体 → 打开网络串流」。');
+  el(panel,'button','复制直播地址').onclick=async()=>{
+   try{await navigator.clipboard.writeText(u.href);status('已复制，请粘贴到播放器。')}catch{status('浏览器未允许复制，请在口袋48 观看。')}
+  };
+  status('直播地址可能过期，请勿转发。');return
+ }
  if(u.protocol!=='https:'||!u.hostname.endsWith('.48.cn')||u.username||u.password)throw Error();
  v.onerror=()=>status('播放源不可用，请重试或使用口袋48。');
  v.onplaying=()=>status(x.now?'正在直播':'点击弹幕可跳到对应时间');
