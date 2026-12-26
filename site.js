@@ -41,8 +41,20 @@ async function check(){
  }catch{on=null;$('signal').textContent='直播状态暂不可用'}
  $('watch').textContent=on?'▶　观看直播':'▶　播放最新回放'
 }
+async function syncedArchive(){
+ const r=await fetch('https://raw.githubusercontent.com/Cmgy107/zhengkeweitop/main/archive.js',{cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(12000)});
+ if(!r.ok)throw Error();
+ const text=await r.text();
+ if(!text.startsWith('const archive='))throw Error();
+ const saved=JSON.parse(text.slice('const archive='.length));
+ if(!saved.length)throw Error();
+ const all=new Map([...saved,...rows].map(x=>[x.id,x]));
+ rows=[...all.values()].sort((a,b)=>b.date.localeCompare(a.date));render()
+}
 async function refresh(){
  $('refresh').disabled=true;
+ const synced=syncedArchive().then(()=>true,()=>false);
+ $('notice').textContent='正在检查最新回放…';
  try{
   let next='0';const all=new Map(rows.map(x=>[x.id,x]));
   for(let i=0;i<10;i++){
@@ -52,9 +64,10 @@ async function refresh(){
    for(const x of hits){const id=String(x.liveId);all.set(id,{id,title:x.title||'未命名直播',kind:Number(x.liveType),date:bj(x.ctime),duration:x.duration||''})}
    if(joined||!a.next||String(a.next)===next)break;next=String(a.next)
   }
+  await synced;for(const row of rows)if(!all.has(row.id))all.set(row.id,row);
   rows=[...all.values()].sort((a,b)=>b.date.localeCompare(a.date));render();
   $('notice').textContent='已收录 '+rows.length+' 场 · 北京时间 · 来源 口袋48'
- }catch{$('notice').textContent='更新失败，显示已有的 '+rows.length+' 场回放索引。播放需要联网。'}
+ }catch{$('notice').textContent=(await synced?'GitHub 同步目录 · ':'暂时无法更新，显示已有目录 · ')+rows.length+' 场 · 最近回放 '+rows[0].date}
  await check();$('refresh').disabled=false
 }
 $('watch').onclick=()=>play(on||rows[0]);$('refresh').onclick=refresh;

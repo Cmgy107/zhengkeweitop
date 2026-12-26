@@ -1,0 +1,23 @@
+name: Sync Pocket48 replays
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '3,13,23,33,43,53 * * * *'
+permissions:
+  contents: write
+concurrency: sync-replays
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - name: Refresh archive
+        run: |
+          python3 .github/sync.py || (sleep 15 && python3 .github/sync.py)
+          if ! git diff --quiet -- archive.js; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Update Pocket48 replays" -- archive.js
+            git push
+          fi
