@@ -12,12 +12,6 @@ pics.forEach((p,i)=>{
  [...$('thumbs').children].forEach(x=>x.classList.toggle('active',x===b))};
  if(!i)b.className='active'
 });
-let days=[];try{days=JSON.parse(localStorage.getItem('kk-heart')||'[]')}catch{}
-function heart(){
- $('cheer').textContent=days.includes(bj(Date.now()).slice(0,10))?'♥　今日已应援':'♡　今日应援';
- $('days').textContent='你已为柯柯点亮 '+days.length+' 天'
-}
-$('cheer').onclick=()=>{const d=bj(Date.now()).slice(0,10);if(!days.includes(d))days.push(d);heart();try{localStorage.setItem('kk-heart',JSON.stringify(days))}catch{$('days').textContent='本次应援已点亮，当前浏览器无法保存记录'}};heart();
 let rows=archive.slice(),filter=0,limit=8,on=null;
 const covers={'1343012734154641408':5,'1341161400241557504':8,'1338652566721728512':10,'1337861810838900736':13,'1336450537752432640':14,'1334292929989906432':18,'1332116126210789376':21};
 let saved={},playing=null;
@@ -203,7 +197,7 @@ function route(){
  for(const panel of panels)panel.hidden=panel.id!==id;
  const links=document.querySelectorAll('nav a');
  for(const link of links){
-  if(link.hash==='#'+id){link.setAttribute('aria-current','page');document.title=link.textContent+' · 郑柯炜应援站'}
+  if(link.hash==='#'+id){link.setAttribute('aria-current','page');document.title=(id==='board'?$('boardTitle'):link).textContent+' · 郑柯炜应援站'}
   else link.removeAttribute('aria-current')
  }
  document.querySelector('main').classList.add('ready');

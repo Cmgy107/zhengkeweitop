@@ -1,12 +1,13 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer">
 <title>郑柯炜应援站 · KEWEI LIVE</title>
-<link rel="stylesheet" href="site.css?v=8"><style>main>section[hidden]{display:none}main:not(.ready)>section:not(#home){display:none}</style>
-<header><div class="wrap bar"><a href="#home" class="brand"><i>KK</i> 郑柯炜应援站</a><nav aria-label="主导航"><a href="#home">首页</a><a href="#schedule">行程</a><a href="#live">直播</a><a href="#stage">舞台</a><a href="#album">写真</a><a href="#news">动态</a><a href="#about">关于</a></nav><button id="cheer">♡　今日应援</button></div></header>
+<link rel="stylesheet" href="site.css?v=10"><style>main>section[hidden]{display:none}main:not(.ready)>section:not(#home){display:none}</style>
+<header><div class="wrap bar"><a href="#home" class="brand"><i>KK</i> 郑柯炜应援站</a><nav aria-label="主导航"><a href="#home">首页</a><a href="#schedule">行程</a><a href="#live">直播</a><a href="#stage">舞台</a><a href="#album">写真</a><a href="#news">动态</a><a href="#about">关于</a><a href="#board">留言板</a></nav><button id="cheer">♡　今日应援</button></div></header>
 <main tabindex="-1">
 <section class="hero" id="home"><div class="wrap stage">
 <div class="bio"><label>SNH48　 /　 TEAM HII</label><h1>郑柯炜</h1><div class="en">Zheng Kewei<span>✦</span></div>
 <p>10.06　 ·　 SNH48 二十三期生</p>
-<div class="actions"><button class="red" id="watch">▶　播放最新回放</button><a href="#live">回放馆　→</a></div><small id="signal" role="status">正在查询口袋48…</small></div>
+<div class="actions"><button class="red" id="watch">▶　播放最新回放</button><a href="#live">回放馆　→</a></div><small id="signal" role="status">正在查询口袋48…</small>
+<a class="homeScore" href="#board"><span>全站打卡</span> 今日 <b data-score="today">—</b> 次 <i></i> 累计 <b data-score="total">—</b> 次</a></div>
 <div class="visual"><figure><img id="mainPic" src="assets/kewei-stage.png" alt="郑柯炜"><figcaption>KEWEI　 /　 PHOTO DIARY <b id="num">01　/　03</b></figcaption></figure><div id="thumbs"></div></div>
 </div><div class="wrap brief"><div><label id="dateTag"></label><h2>今日柯柯</h2></div><a href="#schedule"><small>近期行程　↗</small><strong id="coming"></strong></a><a href="#news"><small>本人公开消息　↗</small><strong id="recent">12.15　浙江卫视跨年阵容官宣</strong></a></div></section>
 <section class="wrap content" id="schedule">
@@ -70,10 +71,35 @@
 <a href="https://www.bilibili.com/video/BV1WHxDzhEkX/" target="_blank" rel="noreferrer"><time>2025.10.06</time>《B·RISE 梦之门》新生公演 ↗</a>
 <a href="https://www.sina.cn/news/detail/5284011229578497.html" target="_blank" rel="noreferrer"><time>2026.04.04</time>宣布加入 Team HII ↗</a>
 <a href="https://www.sina.cn/news/detail/5311524605791006.html" target="_blank" rel="noreferrer"><time>2026.06.19</time>年度青春盛典 · 《温室出逃》报到 ↗</a>
-</div><p id="days"></p><small>今日应援仅保存在此设备，每天一次，不计入口袋48官方数据。</small></section>
-</main><footer>KK　✦　郑柯炜非官方粉丝应援站　 ·　 直播与回放来自口袋48</footer>
+</div><p id="days"></p><small>个人天数保存在当前浏览器。全站打卡按北京时间每天一次，不计入口袋48官方数据。</small></section>
+<section class="wrap content" id="board" aria-labelledby="boardTitle">
+<label>07　 /　 FAN LETTERS</label><h2 id="boardTitle">柯家军留言板</h2>
+<div class="boardLayout">
+<div class="writeSide">
+<div class="tally">
+<div class="row"><strong>全站打卡</strong><button id="boardCheer">♡　今日应援</button></div>
+<div class="score"><div>今日打卡<br><strong data-score="today">—</strong> 次</div><div>累计打卡<br><strong data-score="total">—</strong> 次</div></div>
+<small id="scoreInfo" role="status">北京时间每天更新，每个浏览器每天一次。</small>
+</div>
+<button id="writeToggle" aria-expanded="false" aria-controls="letter">写给柯柯<span class="envelope" aria-hidden="true">♡</span></button>
+<form id="letter">
+<div class="row"><h3>写给柯柯</h3><span aria-hidden="true" class="envelope">♡</span></div>
+<label for="signature">署名 <span>选填</span></label>
+<input id="signature" maxlength="16" placeholder="小火花" autocomplete="off">
+<label for="words">留言</label>
+<textarea id="words" rows="4" maxlength="200" placeholder="今天的舞台，哪一刻让你最难忘？" required></textarea>
+<div class="row"><small>全站公开，请勿留下联系方式。</small><span id="wordCount">0 / 200</span></div>
+<div class="row sendLine"><span id="postHint" role="status"></span><button class="red" id="postNote">发布留言</button></div>
+</form>
+</div>
+<div class="wall">
+<div class="row"><h3>大家的留言</h3><button id="refreshNotes">刷新留言</button></div>
+<div id="notes"></div><p id="wallHint" role="status"></p>
+<button id="moreNotes" hidden>加载更多</button>
+</div></div></section>
+</main><div id="cheerHint" role="status" hidden></div><footer>KK　✦　郑柯炜非官方粉丝应援站　 ·　 直播与回放来自口袋48</footer>
 <dialog id="player"><div class="row"><strong id="title"></strong><button id="close">关闭 ×</button></div>
 <div id="external" hidden></div><div class="layout"><div id="screen"><video controls playsinline id="video"></video><div id="overlay"></div></div><aside><b>回放弹幕</b><input id="nick" type="search" placeholder="筛选完整昵称" aria-label="筛选完整昵称"><div id="lines"></div></aside></div>
 <div class="row tools"><span id="tip"></span><button id="toggle">关闭画面弹幕</button></div></dialog>
-<script src="hls.min.js"></script><script src="archive.js"></script><script src="site.js?v=8"></script></html>
+<script src="hls.min.js"></script><script src="archive.js"></script><script src="site.js?v=10"></script><script src="community.js?v=1"></script></html>
 
