@@ -1,5 +1,5 @@
 (()=>{
- const endpoint='https://kewei-api.yc923023676.workers.dev';
+ const endpoint='https://api.zhengkewei.cn';
  const day=()=>bj(Date.now()).slice(0,10);
  const fmt=n=>n.toLocaleString('zh-CN');
  const get=(key,defaultValue)=>{try{return JSON.parse(localStorage.getItem(key))??defaultValue}catch{return defaultValue}};
