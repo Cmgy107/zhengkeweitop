@@ -163,32 +163,51 @@ async function play(x){
  else status('此直播格式需要在口袋48客户端观看。')
  }catch{status('未获取到公开播放地址，请稍后重试。');if(!comments.length)box.textContent='暂无弹幕'}
 }
-const sources=
-{
-  "kk-0.jpg": "https://www.snh48.com/images/member/zp_10358.jpg",
-  "kk-1.jpg": "https://www.snh48.com/images/member/gs4_10358_1.jpg",
-  "kk-2.jpg": "https://www.snh48.com/images/member/gs4_10358_2.jpg",
-  "kk-3.jpg": "https://www.snh48.com/images/member/gs4_10358_3.jpg",
-  "kk-4.jpg": "https://www.snh48.com/images/member/gs4_10358_4.jpg",
-  "kk-5.jpg": "https://source.48.cn/2026/1225/161808474xhot9pmqk2o5kpu6hsu687us.jpg",
-  "kk-8.jpg": "https://source.48.cn/2026/1219/161808474xpbgah5fcscwg4c8mr4ya2bw.jpg",
-  "kk-10.jpg": "https://source.48.cn/2026/1212/161808474xy47zryqqhinamvfl1sf8w4p.jpg",
-  "kk-13.jpg": "https://source.48.cn/2026/1210/161808474x6y57cqje6yz8ijt5m80p9rf.jpg",
-  "kk-14.jpg": "https://source.48.cn/2026/1206/161808474xym8gwlahzhgm5ynlrjohdme.jpg",
-  "kk-18.jpg": "https://source.48.cn/2026/1130/161808474xx40y8ai0mzqn8ipvq36ijdr.jpg",
-  "kk-21.jpg": "https://source.48.cn/2026/1124/161808474xksf33x9jxjess7s4duqk5l0.jpg"
-}
-const album=[...Object.keys(sources),...pics.map(p=>'kewei-'+p+'.png')];let index=0;
+const photos=typeof roomPhotos==='undefined'?[]:roomPhotos;
+const photoGroups=['全部','清新日常','甜美少女','青春学院','甜酷个性','华丽舞台','俏皮贴纸'];
+const photoPath=p=>'assets/album/'+p.key+'.jpg';
+const shotDate=p=>p.key.slice(0,8).replace(/^(\d{4})(\d{2})(\d{2})$/,'$1.$2.$3');
+let album=[],index=0;
 function show(i){
- index=(i+album.length)%album.length;const name=album[index];
- $('large').src='assets/'+name;$('caption').textContent=(index<5?'官方写真':index<12?'直播封面':'原站写真')+' · '+(index+1)+' / '+album.length;
- $('savePic').href=$('large').src;$('savePic').download='郑柯炜-'+name;
- $('source').href=sources[name]||$('large').src;
+ if(!album.length)return;
+ index=(i+album.length)%album.length;
+ const p=album[index];
+ $('large').src=photoPath(p);
+ $('large').alt='郑柯炜 · '+p.style+' · '+shotDate(p);
+ $('caption').textContent=p.style+'　'+(index+1)+' / '+album.length;
+ $('photoDate').textContent=shotDate(p);
+ $('savePic').href=photoPath(p);$('savePic').download='郑柯炜-'+p.style+'-'+p.key+'.jpg';
+ $('source').href=p.url;
  if(!$('light').open)$('light').showModal()
 }
-album.forEach((name,i)=>{const b=el($('gallery'),'button',''),img=el(b,'img','');img.loading='lazy';img.alt='郑柯炜写真 '+(i+1);img.src='assets/'+name;b.onclick=()=>show(i)});
+function selectStyle(style){
+ for(const b of $('styles').children)b.setAttribute('aria-pressed',b.dataset.style===style?'true':'false');
+ album=style==='全部'?photos:photos.filter(p=>p.style===style);
+ $('gallery').replaceChildren();
+ $('photoCount').textContent=album.length?album.length+' 张':'暂时没有可显示的照片';
+ album.forEach((p,i)=>{
+  const b=el($('gallery'),'button',''),img=el(b,'img','');
+  img.loading='lazy';img.decoding='async';img.alt='郑柯炜 · '+p.style+' · '+shotDate(p);
+  img.src=photoPath(p);
+  const caption=el(b,'span',shotDate(p));caption.setAttribute('aria-hidden','true');
+  b.onclick=()=>show(i)
+ })
+}
+for(const style of photoGroups){
+ const b=el($('styles'),'button',style);
+ b.dataset.style=style;b.onclick=()=>selectStyle(style)
+}
+selectStyle('全部');
 $('prev').onclick=()=>show(index-1);$('next').onclick=()=>show(index+1);$('exit').onclick=()=>$('light').close();
 $('light').onkeydown=e=>{if(e.key==='ArrowRight')show(index+1);if(e.key==='ArrowLeft')show(index-1)};
+let touch;
+$('large').ontouchstart=e=>{touch=e.touches.length===1?e.touches[0]:null};
+$('large').ontouchend=e=>{
+ if(!touch)return;
+ const end=e.changedTouches[0],dx=end.clientX-touch.clientX,dy=end.clientY-touch.clientY;
+ if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.5)show(index+(dx<0?1:-1));
+ touch=null
+};
 
 const schedule=$('schedule'),today=bj(Date.now()).slice(0,10);
 const panels=[...document.querySelectorAll('main>section')];
@@ -218,8 +237,10 @@ const events=[...schedule.querySelectorAll('.event')].map(node=>{
  const start=node.querySelector('time').dateTime,title=node.querySelector('h3').textContent;
  return {node,start,title,day:start.slice(0,10)}
 }).sort((a,b)=>a.start.localeCompare(b.start));
-const next=events.find(x=>Date.parse(x.start)>=Date.now());
-$('coming').textContent=next?next.day.slice(5).replace('-','.')+' '+next.start.slice(11,16)+'　'+next.title:'暂无已确认的新行程';
+function showNext(){
+ const next=events.find(x=>Date.parse(x.start)>=Date.now());
+ $('coming').textContent=next?next.day.slice(5).replace('-','.')+' '+next.start.slice(11,16)+'　'+next.title:'暂无已确认的新行程'
+}
 const cal=document.createElement('div');cal.className='calendar';
 schedule.querySelector('h2').after(cal);
 const calBody=el(cal,'div',''),agenda=el(cal,'div','');agenda.className='agenda';
@@ -234,15 +255,18 @@ back.onclick=()=>monthShift(-1);forward.onclick=()=>monthShift(1);resetMonth.onc
 function exportEvent(x){
  const utc=t=>new Date(t).toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';
  const summary=('郑柯炜 · '+x.title).replace(/\\/g,'\\\\').replace(/[,;]/g,'\\$&').replace(/[\r\n]+/g,' ');
- const data=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//KK//Schedule//CN','BEGIN:VEVENT','UID:kk-'+utc(x.start)+'@zhengkeweitop','DTSTAMP:'+utc(Date.now()),'DTSTART:'+utc(x.start),'SUMMARY:'+summary,'END:VEVENT','END:VCALENDAR',''].join('\r\n');
+ const data=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//KK//Schedule//CN','BEGIN:VEVENT','UID:kk-'+utc(x.start)+'@zhengkeweitop','DTSTAMP:'+utc(Date.now()),'DTSTART:'+utc(x.start),...(x.end?['DTEND:'+utc(x.end)]:[]),'SUMMARY:'+summary,'END:VEVENT','END:VCALENDAR',''].join('\r\n');
  const link=document.createElement('a');link.href=URL.createObjectURL(new Blob([data],{type:'text/calendar;charset=utf-8'}));link.download='郑柯炜-'+x.day+'.ics';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),3000)
 }
-for(const x of events){
+function prepareEvent(x){
  const action=el(x.node.lastElementChild,'button','＋ 加入日历');action.onclick=()=>exportEvent(x);
  if(Date.parse(x.start)<Date.now()){action.hidden=true;el(x.node.lastElementChild,'small','已过开始时间')}
  x.node.remove()
 }
+events.forEach(prepareEvent);
+let selectedDay='';
 function drawCalendar(selected=''){
+ selectedDay=selected;
  grid.replaceChildren();agenda.replaceChildren();
  const [y,m]=monthView.split('-').map(Number);
  monthTitle.textContent=y+' 年 '+m+' 月';
@@ -260,7 +284,37 @@ function drawCalendar(selected=''){
  if(!visible.length)el(agenda,'p','本月暂无已确认的个人行程。');
  for(const x of visible)if(!selected||selected===x.day)agenda.append(x.node)
 }
-drawCalendar();
+showNext();drawCalendar();
+async function loadSchedule(){
+ try{
+  const r=await fetch('cloud.json',{cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(45000)});
+  if(!r.ok)return;
+  const rows=await r.json();
+  if(!Array.isArray(rows))return;
+  const fixed=events.filter(x=>!x.fromFeed);
+  const added=[];
+  for(const row of rows){
+   if(row.member!=='郑柯炜'||!row.title||!row.category)continue;
+   if(!/^\d{4}-\d\d-\d\d \d\d:\d\d$/.test(row.start)||(row.end&&!/^\d\d:\d\d$/.test(row.end)))continue;
+   const day=row.start.slice(0,10),start=row.start.replace(' ','T')+':00+08:00';
+   const end=row.end?day+'T'+row.end+':00+08:00':null;
+   if(!Number.isFinite(Date.parse(start))||(end&&!(Date.parse(end)>Date.parse(start))))continue;
+   if(fixed.some(x=>x.start===start)||added.some(x=>x.start===start))continue;
+   const node=document.createElement('div');node.className='event';
+   const date=el(node,'div',''),info=el(node,'div',''),title=row.title;
+   el(date,'time',day.slice(5).replace('-','.')).dateTime=start;el(date,'br','');date.append(day.slice(0,4));
+   el(info,'label',row.category+'　·　SNH48-'+row.member);el(info,'h3',title);
+   info.append(row.start.slice(11)+(row.end?'–'+row.end:''));el(node,'div','');
+   const x={node,start,end,day,title,fromFeed:true};prepareEvent(x);added.push(x)
+  }
+  events.splice(0,events.length,...fixed,...added);events.sort((a,b)=>a.start.localeCompare(b.start));
+  showNext();drawCalendar(selectedDay)
+ }catch{ /* 网络不可用时继续显示上一次核实的行程 */ }
+}
+if(location.protocol!=='file:'){
+ loadSchedule();
+ setInterval(()=>{if(!document.hidden)loadSchedule()},600000)
+}
 
 document.querySelectorAll('.accounts button').forEach(button=>{
  const original=button.textContent;
