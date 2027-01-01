@@ -5,13 +5,19 @@ async function api(path,data){
  const r=await fetch(base+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),credentials:'omit',signal:AbortSignal.timeout(15000)});
  const a=await r.json();if(!r.ok||!a.success)throw Error('暂时无法连接口袋48');return a.content
 }
+function preview(img,key,ext='jpg'){
+ img.loading='lazy';img.decoding='async';
+ img.onerror=()=>{img.onerror=null;img.src='assets/'+key+'.'+ext};
+ img.src='assets/thumbs/'+key+'.webp'
+}
 for(const n of [2,1,3]){
  const b=el($('thumbs'),'button',''),img=el(b,'img','');
- img.src='assets/hero-'+n+'.webp';img.alt='形象照 '+$('thumbs').childElementCount;
- b.setAttribute('aria-pressed',img.src===$('mainPic').src);
+ const full='assets/hero-'+n+'.webp';
+ preview(img,'hero-'+n,'webp');img.alt='形象照 '+$('thumbs').childElementCount;
+ b.setAttribute('aria-pressed',full===$('mainPic').getAttribute('src'));
  b.onclick=()=>{
   if(b.getAttribute('aria-pressed')==='true')return;
-  $('mainPic').src=img.src;
+  $('mainPic').src=full;
   for(const button of $('thumbs').children)button.setAttribute('aria-pressed',button===b)
  }
 }
@@ -42,7 +48,7 @@ function render(){
  for(const x of list.slice(0,limit)){
   const state=saved[x.id]||{},a=el($('records'),'article',''),b=el(a,'button',''),c=el(b,'div',''),pic=covers[x.id];
   b.className='tile';c.className='art';
-  if(pic){const img=el(c,'img','');img.alt='';img.loading='lazy';img.src='assets/'+pic+'.jpg'}
+  if(pic){const img=el(c,'img','');img.alt='';preview(img,pic)}
   else el(c,'i',x.kind===2?'FM 10.06':x.date.slice(5,10).replace('-','.'));
   el(c,'em',x.kind===2?'电台':'视频');el(c,'span',x.duration);el(c,'b','▶');
   if(state.at){const bar=el(c,'progress','');bar.max=state.total||state.at;bar.value=state.at}
@@ -202,24 +208,37 @@ function show(i){
  $('source').href=p.url;
  if(!$('light').open)$('light').showModal()
 }
-function selectStyle(style){
+const batchSize=15;
+function selectStyle(style,count=batchSize){
  for(const b of $('styles').children)b.setAttribute('aria-pressed',b.dataset.style===style?'true':'false');
  album=style==='全部'?photos:photos.filter(p=>p.style===style);
  $('gallery').replaceChildren();
  $('photoCount').textContent=album.length?album.length+' 张':'暂时没有可显示的照片';
- album.forEach((p,i)=>{
+ appendPhotos(count)
+}
+function appendPhotos(count=batchSize){
+ const start=$('gallery').childElementCount,end=Math.min(start+count,album.length);
+ for(let i=start;i<end;i++){
+  const p=album[i];
   const b=el($('gallery'),'button',''),img=el(b,'img','');
-  img.loading='lazy';img.decoding='async';img.alt='郑柯炜 · '+p.style+' · '+shotDate(p);
-  img.src=photoPath(p);
+  img.alt='郑柯炜 · '+p.style+' · '+shotDate(p);
+  preview(img,'album/'+p.key);
   const caption=el(b,'span',shotDate(p));caption.setAttribute('aria-hidden','true');
   b.onclick=()=>show(i)
- })
+ }
+ $('morePhotos').hidden=end>=album.length
+}
+$('morePhotos').onclick=()=>appendPhotos();
+if('IntersectionObserver' in window){
+ const observer=new IntersectionObserver(([entry])=>{
+  if(entry.isIntersecting&&!$('album').hidden&&!$('morePhotos').hidden&&!$('light').open)appendPhotos()
+ },{rootMargin:'0px 0px 140px 0px'});
+ observer.observe($('morePhotos'))
 }
 for(const style of photoGroups){
  const b=el($('styles'),'button',style);
  b.dataset.style=style;b.onclick=()=>selectStyle(style)
 }
-selectStyle('全部');
 async function refreshAlbum(){
  if(location.protocol==='file:'||document.hidden||$('album').hidden||$('light').open)return;
  try{
@@ -231,7 +250,7 @@ async function refreshAlbum(){
   if(!list.length||!list.every(p=>/^\d{8}-\d{6}$/.test(p.key)&&photoGroups.includes(p.style)&&p.url.startsWith('https://kd48-nosdn.yunxinsvr.com/')))return;
   if(JSON.stringify(list)===JSON.stringify(photos))return;
   photos=list;
-  selectStyle($('styles').querySelector('[aria-pressed=true]').dataset.style)
+  selectStyle($('styles').querySelector('[aria-pressed=true]').dataset.style,Math.max(batchSize,$('gallery').childElementCount))
  }catch{ /* 网络异常时仍可浏览已加载的照片 */ }
 }
 setInterval(refreshAlbum,600000);
@@ -259,7 +278,10 @@ function route(){
  document.querySelector('main').classList.add('ready');
  for(const dialog of document.querySelectorAll('dialog[open]'))dialog.close();
  if(id==='live')render();
- if(id==='album')refreshAlbum();
+ if(id==='album'){
+  if(!$('styles').querySelector('[aria-pressed=true]'))selectStyle('全部');
+  refreshAlbum()
+ }
  window.scrollTo({top:0,behavior:'instant'})
 }
 window.addEventListener('hashchange',route);

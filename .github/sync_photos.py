@@ -4,6 +4,7 @@ import io
 import json
 import os
 import re
+import subprocess
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
 
@@ -13,6 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT if (ROOT / 'index.html').exists() else ROOT / 'KK'
 ALBUM = SITE / 'album.js'
 PHOTOS = SITE / 'assets/album'
+THUMBS = SITE / 'assets/thumbs/album'
 CURSOR = Path(__file__).with_name('photos.last')
 MODELS = Path(os.getenv('KK_MODELS', Path.home() / '.cache/kk-models'))
 ZOO = 'https://media.githubusercontent.com/media/opencv/opencv_zoo/48b10fa505aeb51fbd127fc60a5c660040e823b7/models/'
@@ -172,6 +174,15 @@ def download(url):
     return blob
 
 
+def thumbnail(blob, width=384):
+    args = ['ffmpeg', '-v', 'error', '-i', 'pipe:0', '-frames:v', '1',
+            '-vf', f'scale={width}:-2', '-c:v', 'libwebp', '-quality', '78', '-f', 'webp', 'pipe:1']
+    data = subprocess.check_output(args, input=blob, timeout=30)
+    if data[8:12] != b'WEBP':
+        raise ValueError('缩略图生成失败')
+    return data
+
+
 def sync():
     album = json.loads(ALBUM.read_text('utf8').removeprefix(PREFIX).strip().removesuffix(';'))
     since = CURSOR.read_text().strip() if CURSOR.exists() else album[0]['key']
@@ -192,8 +203,10 @@ def sync():
         if label:
             seen.add(url)
             hashes.add(hashlib.sha256(blob).digest())
-            new.append((dict(key=key, style=label, url=url), blob))
-    for row, blob in new:
+            new.append((dict(key=key, style=label, url=url), blob, thumbnail(blob)))
+    THUMBS.mkdir(parents=True, exist_ok=True)
+    for row, blob, thumb in new:
+        (THUMBS / (row['key'] + '.webp')).write_bytes(thumb)
         (PHOTOS / (row['key'] + '.jpg')).write_bytes(blob)
         album.append(row)
     if new:

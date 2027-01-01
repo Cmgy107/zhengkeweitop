@@ -191,7 +191,7 @@ dialog input::placeholder{color:#c9b6bc}
 .filters{margin:22px 0;justify-content:flex-start;flex-wrap:wrap}
 .filters input{margin-left:auto;width:225px}
 #refresh{font-size:14px}
-#more{display:block;margin:26px auto 12px}
+#more,#morePhotos{display:block;margin:26px auto 12px}
 #notice{text-align:center}
 #records>p{grid-column:1/-1}
 #records{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px 18px}
@@ -288,7 +288,7 @@ progress{position:absolute;bottom:0;width:100%;height:6px;accent-color:#ff384b}.
 .showcase b{display:inline-block;margin-top:9px}
 .showcase a:hover{border-color:#f18fa1}
 @media(max-width:780px){.showcase{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.showcase h3{font-size:16px}.showcase a{font-size:12px}.showcase img{height:26vw}}
-.showcase img[src$="kk-1.jpg"],.showcase img[src$="kk-3.jpg"]{object-position:50% 9%}.showcase img[src$="st6.jpg"]{object-position:center}
+.showcase img[src$="kk-1.webp"],.showcase img[src$="kk-3.webp"]{object-position:50% 9%}.showcase img[src$="st6.jpg"]{object-position:center}
 
 /* 柯家军留言板 */
 #board{font-size:16px}#board h2{margin-bottom:28px}

@@ -10,4 +10,5 @@ GitHub Actions 的 HII shows and public photos 每小时检查一次，也可手
 
 - sync_shows.py 从 SNH48 官网票务页读取 HII 近期公演，保存在 shows.json。队伍场次不代表郑柯炜个人已确认出演。
 - sync_photos.py 使用 MSG48 的公开房间图片索引和口袋图片地址，只向索引提交公开房间编号。按本人发言、图像类型、重复内容、文字与举牌风险、单人及与初始样本的匹配程度筛选，再按现有照片风格归类。OpenCV 模型在运行环境中处理，不保存脸部特征。自动判断可能漏选或错分。
-- album.js 和 assets/album 存放照片清单和展示图，photos.last 是已检查至的北京时间。可在清单内调整风格或移除条目及其同名图片。回退进度可重新检查漏掉的时间段。
+- album.js 存放照片清单，assets/album 保留大图，assets/thumbs/album 存放对应的 384 像素宽 WebP 缩略图。同步时用 FFmpeg 自动生成缩略图，本地同步需要先安装支持 libwebp 的 FFmpeg。移除照片时请同时删除清单条目、大图和缩略图。
+- photos.last 是已检查至的北京时间。回退进度可重新检查漏掉的时间段。

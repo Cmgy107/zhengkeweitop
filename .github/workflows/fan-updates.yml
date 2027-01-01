@@ -25,7 +25,12 @@ jobs:
       - name: Public room photos
         id: photos
         continue-on-error: true
-        run: python .github/sync_photos.py
+        run: |
+          if ! command -v ffmpeg >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          python .github/sync_photos.py
       - name: Publish changed data
         env:
           GH_TOKEN: ${{ github.token }}
@@ -33,7 +38,7 @@ jobs:
           PHOTOS: ${{ steps.photos.outcome }}
         run: |
           if [ "$SHOWS" = success ]; then git add -- shows.json; fi
-          if [ "$PHOTOS" = success ]; then git add -- album.js assets/album .github/photos.last; fi
+          if [ "$PHOTOS" = success ]; then git add -- album.js assets/album assets/thumbs/album .github/photos.last; fi
           if ! git diff --cached --quiet; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
