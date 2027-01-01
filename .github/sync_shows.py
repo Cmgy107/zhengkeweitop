@@ -44,7 +44,8 @@ def parse(items, month):
 def refresh():
     today = datetime.now(TZ).date()
     first = today.replace(day=1)
-    lower = (first - timedelta(days=1)).strftime('%Y-%m')
+    prev = (first - timedelta(days=1)).replace(day=1)
+    lower = (prev - timedelta(days=1)).strftime('%Y-%m')
     upper = (first + timedelta(days=32)).strftime('%Y-%m')
     old = json.loads(FILE.read_text('utf8')) if FILE.exists() else []
     with requests.Session() as session:

@@ -185,7 +185,7 @@ async function play(x){
  else status('此直播格式需要在口袋48客户端观看。')
  }catch{status('未获取到公开播放地址，请稍后重试。');if(!comments.length)box.textContent='暂无弹幕'}
 }
-const photos=typeof roomPhotos==='undefined'?[]:roomPhotos;
+let photos=typeof roomPhotos==='undefined'?[]:roomPhotos;
 const photoGroups=['全部','清新日常','甜美少女','青春学院','甜酷个性','华丽舞台','俏皮贴纸'];
 const photoPath=p=>'assets/album/'+p.key+'.jpg';
 const shotDate=p=>p.key.slice(0,8).replace(/^(\d{4})(\d{2})(\d{2})$/,'$1.$2.$3');
@@ -220,6 +220,21 @@ for(const style of photoGroups){
  b.dataset.style=style;b.onclick=()=>selectStyle(style)
 }
 selectStyle('全部');
+async function refreshAlbum(){
+ if(location.protocol==='file:'||document.hidden||$('album').hidden||$('light').open)return;
+ try{
+  const r=await fetch('album.js?update='+Math.floor(Date.now()/600000),{cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(15000)});
+  if(!r.ok)return;
+  const data=(await r.text()).trim().match(/^const roomPhotos\s*=\s*(\[[\s\S]*\]);?$/);
+  if(!data||$('light').open)return;
+  const list=JSON.parse(data[1]);
+  if(!list.length||!list.every(p=>/^\d{8}-\d{6}$/.test(p.key)&&photoGroups.includes(p.style)&&p.url.startsWith('https://kd48-nosdn.yunxinsvr.com/')))return;
+  if(JSON.stringify(list)===JSON.stringify(photos))return;
+  photos=list;
+  selectStyle($('styles').querySelector('[aria-pressed=true]').dataset.style)
+ }catch{ /* 网络异常时仍可浏览已加载的照片 */ }
+}
+setInterval(refreshAlbum,600000);
 $('prev').onclick=()=>show(index-1);$('next').onclick=()=>show(index+1);$('exit').onclick=()=>$('light').close();
 $('light').onkeydown=e=>{if(e.key==='ArrowRight')show(index+1);if(e.key==='ArrowLeft')show(index-1)};
 let touch;
@@ -244,6 +259,7 @@ function route(){
  document.querySelector('main').classList.add('ready');
  for(const dialog of document.querySelectorAll('dialog[open]'))dialog.close();
  if(id==='live')render();
+ if(id==='album')refreshAlbum();
  window.scrollTo({top:0,behavior:'instant'})
 }
 window.addEventListener('hashchange',route);
