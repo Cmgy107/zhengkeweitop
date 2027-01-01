@@ -227,7 +227,7 @@ progress{position:absolute;bottom:0;width:100%;height:6px;accent-color:#ff384b}.
 .monthgrid .multi{position:relative}
 .monthgrid .multi:after{content:"";position:absolute;width:5px;height:5px;border-radius:50%;background:#9660c6;bottom:3px;left:calc(50% - 2.5px)}
 .event.teamShow{border-color:#e4dbf5;background:#fdfbff}
-.event.teamShow :is(label,time,button){color:#694399}
+.event.teamShow :is(label,time){color:#694399}
 .event>div:first-child{white-space:nowrap}
 .event>div:nth-child(2){min-width:0;overflow-wrap:anywhere}
 .calendar{display:grid;grid-template-columns:minmax(310px,36%) 1fr;gap:34px;margin:27px 0;align-items:start}
@@ -246,7 +246,7 @@ progress{position:absolute;bottom:0;width:100%;height:6px;accent-color:#ff384b}.
 .event h3{font-size:20px;margin:5px 0;color:var(--ink);line-height:1.5;text-wrap:balance}
 .event div:last-child{margin-left:auto}
 .event a{display:block;color:var(--red);padding:6px}
-.event button{font-size:13px;padding:8px 13px;white-space:nowrap;color:var(--red)}
+.event div:last-child:empty{display:none}
 .event small{margin:0}
 @media(max-width:970px){
  .event{display:block;padding:17px}

@@ -48,6 +48,8 @@ def latest(since):
                 continue
             cursor = max(cursor, key)
             photo = json.loads(msg['content'])
+            if re.search('举牌|签名板|手幅|合影|签绘|签售|to签', str(photo.get('name', '')) + str(photo.get('caption', '')), re.I):
+                continue
             w, h = int(photo.get('w') or 0), int(photo.get('h') or 0)
             url = photo.get('url') or ''
             if w >= 560 and h and .58 <= w/h <= 1.12 and SOURCE.fullmatch(url):
@@ -70,6 +72,30 @@ def model(name, digest):
     return str(path)
 
 
+def sign_risk(img, text_net):
+    """不识别或留存姓名。任何可疑文字或近景大牌子都阻止自动入库。"""
+    import cv2 as cv
+    import numpy as np
+    scaled = cv.resize(img, (736, 736))
+    data = (scaled / 255. - [.485, .456, .406]) / [.229, .224, .225]
+    text_net.setInput(data.transpose(2, 0, 1)[None].astype('float32'))
+    scores = text_net.forward().squeeze()
+    if scores.shape != (736, 736) or not np.isfinite(scores).all():
+        raise ValueError('文字检测失败，停止入库')
+    if np.count_nonzero(scores > .25) >= 8:
+        return True
+    # 无法读出手写字时，仍排除手持矩形纸板、屏幕等。
+    edges = cv.Canny(cv.cvtColor(img, cv.COLOR_BGR2GRAY), 45, 120)
+    edges = cv.morphologyEx(edges, cv.MORPH_CLOSE, np.ones((5, 5), np.uint8))
+    for shape in cv.findContours(edges, cv.RETR_LIST, cv.CHAIN_APPROX_SIMPLE)[0]:
+        if cv.contourArea(shape) < img.shape[0] * img.shape[1] * .035:
+            continue
+        corners = cv.approxPolyDP(shape, .035 * cv.arcLength(shape, True), True)
+        if len(corners) == 4 and cv.isContourConvex(corners):
+            return True
+    return False
+
+
 def classifier(album):
     import cv2 as cv
     import numpy as np
@@ -80,6 +106,8 @@ def classifier(album):
         '0ba9fbfa01b5270c96627c4ef784da859931e02f04419c829e83484087c34e79'), '')
     visual = cv.dnn.readNet(model('image_classification_mobilenet/image_classification_mobilenetv2_2022apr',
         'c0c3f76d93fa3fd6580652a45618618a220fced18babf65774ed169de0432ad5'))
+    text_net = cv.dnn.readNet(model('text_detection_ppocr/text_detection_cn_ppocrv3_2023may',
+        '03f550c6b406fda8bf54bd8327815f6c7e2edd98cea02348c93d879254366587'))
 
     def unit(v):
         return v / max(np.linalg.norm(v), 1e-8)
@@ -115,7 +143,7 @@ def classifier(album):
         if found is None or len(found) != 1:
             return None
         face = found[0]
-        if face[-1] < .86 or face[2] < 90:
+        if face[-1] < .86 or face[2] < 90 or sign_risk(img, text_net):
             return None
         similarities = np.array(faces) @ vector(img, face)
         if np.count_nonzero(similarities >= .60) < 3:

@@ -17,7 +17,7 @@
   if(data){opts.method='POST';opts.body=JSON.stringify({...data,key:visitor()})}
   let r,value;
   try{r=await fetch(endpoint+path,opts);value=await r.json()}
-  catch{throw Error('暂时连不上应援站，请稍后重试。')}
+  catch{throw Error('暂时连不上资料站，请稍后重试。')}
   if(!r.ok)throw Error(value.error||'操作未成功，请稍后重试。');
   return value;
  }
@@ -30,7 +30,7 @@
  function hearts(){
   const done=get('kk-counted','')===serverDay;
   for(const b of buttons){
-   b.textContent=busy?'正在打卡…':done?'♥　今日已打卡':'♡　今日应援';
+   b.textContent=busy?'正在打卡…':done?'♥　今日已打卡':'♡　今日打卡';
    b.disabled=busy||done;
   }
   $('days').textContent='你已为柯柯点亮 '+history().size+' 天';
