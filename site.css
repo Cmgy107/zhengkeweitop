@@ -72,12 +72,13 @@ h1 svg{position:absolute;top:-7%;left:100%;width:.52em;fill:none;stroke:var(--re
 #thumbs button[aria-pressed=true],#thumbs button:hover{box-shadow:0 0 0 2px var(--red)}
 #thumbs img{position:absolute;width:175%;height:auto;left:-37.5%;top:-4%}
 #home{display:flow-root}
-.brief{margin:26px auto;background:white;border:1px solid var(--line);border-radius:20px;box-shadow:0 8px 30px #74283d08}
+.brief{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:26px auto;background:white;border:1px solid var(--line);border-radius:20px;box-shadow:0 8px 30px #74283d08}
 .brief a{display:flex;align-items:center;gap:16px;padding:18px clamp(18px,2.4vw,35px)}
+.brief a+a{border-left:1px solid var(--line)}
 #feature[href="#news"] svg:first-child,#feature[href="#schedule"] svg:nth-child(2){display:none}
 .brief .icon{width:48px;height:48px;padding:12px;color:var(--red);background:var(--tint);border-radius:50%}
-.brief div{min-width:0;flex:1;display:flex;align-items:center;gap:22px}
-.brief small{margin:0;flex:none;color:var(--red);font-weight:600}
+.brief div{min-width:0;flex:1}
+.brief small{margin:0 0 3px;color:var(--red);font-weight:600}
 .brief a:after{content:"→";color:var(--red);font-size:20px}
 .brief strong{display:block;overflow-wrap:anywhere;font-weight:600}
 
@@ -133,9 +134,9 @@ h1 svg{position:absolute;top:-7%;left:100%;width:.52em;fill:none;stroke:var(--re
  .actions{gap:12px}
  .actions a,#watch{padding-inline:clamp(18px,6vw,40px)}
  #signal{font-size:12px;margin:12px 6% 0}
- .brief{margin:8px auto 24px;border-radius:16px}
+ .brief{grid-template-columns:1fr;margin:8px auto 24px;border-radius:16px}
  .brief a{padding:15px;gap:12px}
- .brief div{display:block}
+ .brief a+a{border-left:none;border-top:1px solid var(--line)}
  .brief small{margin:0 0 2px;font-size:12px}
  footer{font-size:11px}
 }

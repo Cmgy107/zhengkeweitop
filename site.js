@@ -313,14 +313,28 @@ let nextTimer;
 function showNext(){
  clearTimeout(nextTimer);
  const now=Date.now(),news=updates.find(x=>x.start<=now&&now<x.end);
- const next=events.find(x=>Date.parse(x.end||x.start)>now);
- const active=next&&Date.parse(next.start)<=now;
- $('feature').href=news?'#news':'#schedule';
- $('featureKind').textContent=news?'公开动态':active?'正在进行':next?.team?'近期公演 · H 队排期':'近期行程';
- $('coming').textContent=news?news.day.slice(5).replace('-','.')+'　'+news.title:
-  next?next.day.slice(5).replace('-','.')+' '+next.start.slice(11,16)+'　'+next.title:'暂无已确认的新行程';
- const changeAt=news?news.end:next?Date.parse(active?next.end:next.start):Infinity;
- const deadline=Math.min(changeAt,...updates.filter(x=>x.start>now).map(x=>x.start));
+ let deadline=Math.min(...updates.filter(x=>x.start>now).map(x=>x.start));
+ function showEvent(link,team){
+  const next=events.find(x=>!!x.team===team&&Date.parse(x.end||x.start)>now);
+  const active=next&&Date.parse(next.start)<=now;
+  link.href='#schedule';
+  link.querySelector('small').textContent=(team?'公演行程 · H 队排期':'近期行程')+(active?' · 正在进行':'');
+  link.querySelector('strong').textContent=next?next.day.slice(5).replace('-','.')+' '+next.start.slice(11,16)+'　'+next.title:
+   team?'暂无已公布的 H 队公演':'暂无已确认的个人行程';
+  link.onclick=()=>{
+   monthView=(next?.day||bj(Date.now())).slice(0,7);
+   selectScope(team?'team':'personal',next?.day)
+  };
+  if(next)deadline=Math.min(deadline,Date.parse(active?next.end:next.start))
+ }
+ showEvent($('personalFeature'),false);
+ const feature=$('feature');
+ if(news){
+  feature.href='#news';feature.onclick=null;
+  feature.querySelector('small').textContent='公开动态';
+  feature.querySelector('strong').textContent=news.day.slice(5).replace('-','.')+'　'+news.title;
+  deadline=Math.min(deadline,news.end)
+ }else showEvent(feature,true);
  if(Number.isFinite(deadline))nextTimer=setTimeout(showNext,Math.min(deadline-now,2147483647))
 }
 window.addEventListener('pageshow',showNext);
@@ -342,11 +356,12 @@ function prepareEvent(x){
 }
 events.forEach(prepareEvent);
 let selectedDay='',scope='all';
-for(const b of $('scopes').children)b.onclick=()=>{
- scope=b.dataset.scope;
- for(const item of $('scopes').children)item.setAttribute('aria-pressed',item===b);
- drawCalendar()
-};
+for(const b of $('scopes').children)b.onclick=()=>selectScope(b.dataset.scope);
+function selectScope(value,day){
+ scope=value;
+ for(const item of $('scopes').children)item.setAttribute('aria-pressed',item.dataset.scope===value);
+ drawCalendar(day)
+}
 function drawCalendar(selected=''){
  selectedDay=selected;
  grid.replaceChildren();agenda.replaceChildren();
