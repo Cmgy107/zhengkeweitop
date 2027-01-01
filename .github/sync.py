@@ -1,4 +1,5 @@
 import json
+import re
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
 from urllib.request import Request, urlopen
@@ -6,7 +7,7 @@ from urllib.request import Request, urlopen
 path = Path("archive.js")
 prefix = "const archive="
 old = json.loads(path.read_text("utf8").removeprefix(prefix))
-rows = {x["id"]: x for x in old}
+rows = {x["id"]: x.copy() for x in old}
 uid = "161808474"
 cursor = "0"
 for _ in range(30):
@@ -35,6 +36,29 @@ for _ in range(30):
 else:
     raise RuntimeError("Pagination incomplete")
 new = sorted(rows.values(), key=lambda x: x["date"], reverse=True)
+# 首屏回放仅保留公开、无签名的官方地址，供浏览器连接详情接口失败时使用。
+for i, row in enumerate(new):
+    row.pop("vod", None)
+    row.pop("chat", None)
+    if i >= 8:
+        continue
+    req = Request("https://pocketapi.48.cn/live/api/v1/live/getLiveOne",
+                  json.dumps({"liveId": row["id"]}).encode(), {"Content-Type": "application/json"})
+    try:
+        with urlopen(req, timeout=8) as response:
+            detail = json.load(response)
+    except (OSError, ValueError):
+        continue
+    info = detail.get("content") or {}
+    if not detail.get("success") or info.get("review") is not True:
+        continue
+    if str(info.get("liveId")) != row["id"] or str((info.get("user") or {}).get("userId")) != uid:
+        continue
+    vod, chat = info.get("playStreamPath") or "", info.get("msgFilePath") or ""
+    if re.fullmatch(r"https://idol-vod\.48\.cn/" + uid + r"/[\w./-]+\.(m3u8|mp4|m4a|aac|mp3)", vod):
+        row["vod"] = vod
+        if re.fullmatch(r"https://source\.48\.cn/live/lrc/[\w./-]+\.lrc", chat):
+            row["chat"] = chat
 print(len(old), "->", len(new), "latest", new[0]["date"])
 if new != old:
     path.write_text(prefix + json.dumps(new, ensure_ascii=False), "utf8")

@@ -5,15 +5,25 @@ async function api(path,data){
  const r=await fetch(base+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),credentials:'omit',signal:AbortSignal.timeout(15000)});
  const a=await r.json();if(!r.ok||!a.success)throw Error('暂时无法连接口袋48');return a.content
 }
-const pics=['stage','maid','casual'];
-pics.forEach((p,i)=>{
- const b=el($('thumbs'),'button',''),img=el(b,'img','');img.src='assets/kewei-'+p+'.png';img.alt='郑柯炜写真 '+(i+1);
- b.onclick=()=>{const main=$('mainPic');main.src=img.src;main.classList.remove('swap');void main.offsetWidth;main.classList.add('swap');$('num').textContent='0'+(i+1)+'　/　03';
- [...$('thumbs').children].forEach(x=>x.classList.toggle('active',x===b))};
- if(!i)b.className='active'
-});
+for(const n of [2,1,3]){
+ const b=el($('thumbs'),'button',''),img=el(b,'img','');
+ img.src='assets/kk-'+n+'.jpg';img.alt='形象照 '+$('thumbs').childElementCount;
+ b.setAttribute('aria-pressed',img.src===$('mainPic').src);
+ b.onclick=()=>{
+  if(b.getAttribute('aria-pressed')==='true')return;
+  $('mainPic').src=img.src;
+  for(const button of $('thumbs').children)button.setAttribute('aria-pressed',button===b)
+ }
+}
 let rows=archive.slice(),filter=0,limit=8,on=null;
-const covers={'1343012734154641408':5,'1341161400241557504':8,'1338652566721728512':10,'1337861810838900736':13,'1336450537752432640':14,'1334292929989906432':18,'1332116126210789376':21};
+const covers={
+ '1345542221127815168':'album/20261219-230343','1345194665088716800':'album/20261212-175154',
+ '1345175464697466880':'album/20261020-220534','1343703654915182592':'album/20261107-170741',
+ '1343012734154641408':'kk-5','1342602346615345152':'album/20260711-043056',
+ '1341515348689358848':'album/20260830-221232','1341161400241557504':'kk-8',
+ '1338652566721728512':'kk-10','1337861810838900736':'kk-13','1336450537752432640':'kk-14',
+ '1334292929989906432':'kk-18','1332116126210789376':'kk-21'
+};
 let saved={},playing=null;
 try{saved=JSON.parse(localStorage.getItem('kk-library')||'{}')||{}}catch{}
 function storeLibrary(){
@@ -32,7 +42,7 @@ function render(){
  for(const x of list.slice(0,limit)){
   const state=saved[x.id]||{},a=el($('records'),'article',''),b=el(a,'button',''),c=el(b,'div',''),pic=covers[x.id];
   b.className='tile';c.className='art';
-  if(pic){const img=el(c,'img','');img.alt='';img.src='assets/kk-'+pic+'.jpg'}
+  if(pic){const img=el(c,'img','');img.alt='';img.loading='lazy';img.src='assets/'+pic+'.jpg'}
   else el(c,'i',x.kind===2?'FM 10.06':x.date.slice(5,10).replace('-','.'));
   el(c,'em',x.kind===2?'电台':'视频');el(c,'span',x.duration);el(c,'b','▶');
   if(state.at){const bar=el(c,'progress','');bar.max=state.total||state.at;bar.value=state.at}
@@ -45,16 +55,20 @@ function render(){
  $('more').hidden=limit>=list.length
 }
 $('search').oninput=()=>{limit=8;render()};$('more').onclick=()=>{limit+=12;render()};
-[...$('chips').children].forEach((b,i)=>b.onclick=()=>{filter=i;limit=8;for(const x of $('chips').children)x.classList.toggle('selected',x===b);render()});
+[...$('chips').children].forEach((b,i)=>{
+ b.setAttribute('aria-pressed',i===filter);
+ b.onclick=()=>{filter=i;limit=8;for(const x of $('chips').children)x.setAttribute('aria-pressed',x===b);render()}
+});
 const mine=x=>String(x.userInfo?.userId)===uid&&x.userInfo?.starName==='郑柯炜';
 async function check(){
  try{
   const a=await api(live+'getLiveList',{userId:uid,record:false,next:'0'});
   const x=a.liveList.find(v=>mine(v)&&Number(v.status)!==3);
   on=x?{id:String(x.liveId),title:x.title,now:true}:null;
-  $('signal').textContent=x?'● 正在直播　'+x.title:'当前未显示在播　·　最近回放 '+rows[0].date.slice(0,10)
- }catch{on=null;$('signal').textContent='直播状态暂不可用'}
- $('watch').textContent=on?'▶　观看直播':'▶　播放最新回放'
+  $('signal').textContent=x?'正在直播　'+x.title:'未在直播　·　最近回放 '+rows[0].date.slice(0,10)
+ }catch{on=null;$('signal').textContent='直播状态暂不可用　·　最近回放 '+rows[0].date.slice(0,10)}
+ $('signal').classList.toggle('online',!!on);
+ $('watch').textContent=on?'观看直播':'播放最新回放'
 }
 async function syncedArchive(){
  const r=await fetch('https://raw.githubusercontent.com/Cmgy107/zhengkeweitop/main/archive.js',{cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(12000)});
@@ -81,8 +95,8 @@ async function refresh(){
   }
   await synced;for(const row of rows)if(!all.has(row.id))all.set(row.id,row);
   rows=[...all.values()].sort((a,b)=>b.date.localeCompare(a.date));render();
-  $('notice').textContent='已收录 '+rows.length+' 场 · 北京时间 · 来源 口袋48'
- }catch{$('notice').textContent=(await synced?'GitHub 同步目录 · ':'暂时无法更新，显示已有目录 · ')+rows.length+' 场 · 最近回放 '+rows[0].date}
+ $('notice').textContent='已收录 '+rows.length+' 场 · 北京时间'
+ }catch{$('notice').textContent=(await synced?'已收录 ':'暂时无法更新，显示已有回放 · ')+rows.length+' 场 · 最近回放 '+rows[0].date.slice(0,16)}
  await check();$('refresh').disabled=false
 }
 $('watch').onclick=()=>play(on||rows[0]);$('refresh').onclick=refresh;
@@ -136,8 +150,16 @@ async function play(x){
  reset();const id=ticket;player.showModal();$('title').textContent='郑柯炜　·　'+x.title;$('tip').textContent='正在连接口袋48…';box.textContent=x.now?'实时聊天室请在口袋48查看':'正在读取弹幕…';
  const status=s=>{if(ticket===id)$('tip').textContent=s};
  try{
- const info=await api(live+'getLiveOne',{liveId:x.id});if(ticket!==id)return;
- if(String(info.user.userId)!==uid||String(info.liveId)!==x.id)throw Error();
+  let info;
+  try{
+   info=await api(live+'getLiveOne',{liveId:x.id});
+   if(!info||String(info.user?.userId)!==uid||String(info.liveId)!==x.id)throw Error()
+  }catch(err){
+   const backup=x.vod?x:archive.find(row=>row.id===x.id);
+   if(x.now||!['TypeError','TimeoutError'].includes(err.name)||!backup?.vod?.startsWith('https://idol-vod.48.cn/'+uid+'/'))throw err;
+   info={playStreamPath:backup.vod,msgFilePath:backup.chat}
+  }
+  if(ticket!==id)return;
  if(!x.now)chat(info.msgFilePath,id);
  if(x.now&&Number(info.status)===3){status('本场直播已结束，请稍后刷新回放馆。');check();return}
  const u=new URL(info.playStreamPath);
@@ -226,7 +248,6 @@ function route(){
 }
 window.addEventListener('hashchange',route);
 route();
-$('dateTag').textContent=today.replaceAll('-','.')+'　 /　 TODAY';
 function countdown(id,md){
  const y=Number(today.slice(0,4)),target=(today.slice(5)>md?y+1:y)+'-'+md;
  const days=(Date.parse(target)-Date.parse(today))/86400000;
