@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer">
 <title>郑柯炜应援站 · KEWEI LIVE</title>
 <meta name="theme-color" content="#fffafa">
-<link rel="stylesheet" href="site.css?v=12"><style>main>section[hidden]{display:none}main:not(.ready)>section:not(#home){display:none}</style>
+<link rel="stylesheet" href="site.css?v=13"><style>main>section[hidden]{display:none}main:not(.ready)>section:not(#home){display:none}</style>
 <header><div class="wrap bar"><a href="#home" class="brand"><i aria-hidden="true">KK</i> 郑柯炜应援站</a><nav aria-label="主导航"><a href="#home">首页</a><a href="#schedule">行程</a><a href="#live">直播</a><a href="#stage">舞台</a><a href="#album">照片</a><a href="#news">动态</a><a href="#about">关于</a><a href="#board">留言板</a></nav><button id="cheer">♡　今日应援</button></div></header>
 <main tabindex="-1">
 <section id="home">
@@ -12,7 +12,7 @@
 <div class="en">Zheng Kewei</div>
 <p><span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 20h18M4 20v-8q0-2 2-2h12q2 0 2 2v8M4 14q4 4 8 0q4 4 8 0M12 10V7m-5 3V7m10 3V7M12 4V3"/></svg>10 月 6 日</span>SNH48 二十三期生</p>
 </div>
-<div class="visual"><img id="mainPic" src="assets/kk-2.jpg" alt="郑柯炜红白演出服形象照" fetchpriority="high">
+<div class="visual"><img id="mainPic" src="assets/hero-2.webp" alt="郑柯炜红白演出服形象照" fetchpriority="high">
 <span class="spark" aria-hidden="true">✦</span><span class="spark" aria-hidden="true">✦</span></div>
 <div id="thumbs" role="group" aria-label="切换形象照"></div>
 <div class="listen"><div class="actions"><button class="red" id="watch">播放最新回放</button><a href="#live">回放馆 <span aria-hidden="true">→</span></a></div>
@@ -24,7 +24,8 @@
 <a href="#board" class="homeScore"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 21C7 17 2 13 2 8.5a5.5 5.5 0 0 1 10-3 5.5 5.5 0 0 1 10 3C22 13 17 17 12 21Z"/></svg><div><small>全站打卡</small><strong>今日 <b data-score="today">—</b> 次 <i></i> 累计 <b data-score="total">—</b> 次</strong></div></a>
 </div></section>
 <section class="wrap content" id="schedule">
-<label>01　 /　 SCHEDULE</label><h2>郑柯炜个人行程</h2>
+<label>01　 /　 SCHEDULE</label><h2>行程与公演</h2>
+<div id="scopes" role="group" aria-label="筛选行程"><button aria-pressed="true" data-scope="all">全部</button><button aria-pressed="false" data-scope="personal">个人行程</button><button aria-pressed="false" data-scope="team">H 队公演</button></div>
 <div class="event"><div><time datetime="2026-12-26T19:45:00+08:00">12.26</time><br>2026　周六</div>
 <div><label>云握　·　SNH48-郑柯炜</label><h3>《无限青春》云握手会</h3>
 19:45–21:45　·　当日 00:00 开放预约</div>
@@ -34,7 +35,7 @@
 衢州体育中心体育场　·　晚会 19:30 开场</div>
 <div><a href="https://www.sina.cn/news/detail/5376358508921501.html" target="_blank" rel="noreferrer">本人微博 ↗</a>
 <a href="https://zjnews.zjol.com.cn/zjnews/202612/t20261213_32086233.shtml?v=1.0" target="_blank" rel="noreferrer">场地与时间 ↗</a></div></div>
-<small>北京时间　·　仅收录本人或官方确认的个人行程</small></section>
+<small>时间均为北京时间。H 队公演按剧院排期展示，柯柯是否参演以当场公布的名单为准。</small></section>
 <section class="wrap content" id="live"><div class="row"><div><label>02　 /　 LIVE ARCHIVE</label><h2>直播回放</h2></div><button id="refresh">↻　刷新直播状态</button></div>
 <div class="row filters"><div id="chips" role="group" aria-label="筛选回放"><button>全部</button><button>视频</button><button>电台</button><button>收藏</button><button>继续看</button></div><select id="month" aria-label="按月份筛选"><option value="">所有月份</option></select><input type="search" id="search" placeholder="搜索标题或日期" aria-label="搜索标题或日期"></div>
 <div id="records"></div><button id="more">查看更多　＋</button><small id="notice"></small></section>
@@ -123,5 +124,5 @@
 <dialog id="player"><div class="row"><strong id="title"></strong><button id="close">关闭 ×</button></div>
 <div id="external" hidden></div><div class="layout"><div id="screen"><video controls playsinline id="video"></video><div id="overlay"></div></div><aside><b>回放弹幕</b><input id="nick" type="search" placeholder="筛选完整昵称" aria-label="筛选完整昵称"><div id="lines"></div></aside></div>
 <div class="row tools"><span id="tip"></span><button id="toggle">关闭画面弹幕</button></div></dialog>
-<script defer src="hls.min.js"></script><script defer src="archive.js?v=12"></script><script defer src="album.js?v=1"></script><script defer src="site.js?v=12"></script><script defer src="community.js?v=1"></script></html>
+<script defer src="hls.min.js"></script><script defer src="archive.js?v=12"></script><script defer src="album.js?v=2"></script><script defer src="site.js?v=13"></script><script defer src="community.js?v=1"></script></html>
 

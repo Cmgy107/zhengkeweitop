@@ -7,7 +7,7 @@ async function api(path,data){
 }
 for(const n of [2,1,3]){
  const b=el($('thumbs'),'button',''),img=el(b,'img','');
- img.src='assets/kk-'+n+'.jpg';img.alt='形象照 '+$('thumbs').childElementCount;
+ img.src='assets/hero-'+n+'.webp';img.alt='形象照 '+$('thumbs').childElementCount;
  b.setAttribute('aria-pressed',img.src===$('mainPic').src);
  b.onclick=()=>{
   if(b.getAttribute('aria-pressed')==='true')return;
@@ -260,10 +260,11 @@ const events=[...schedule.querySelectorAll('.event')].map(node=>{
 }).sort((a,b)=>a.start.localeCompare(b.start));
 function showNext(){
  const next=events.find(x=>Date.parse(x.start)>=Date.now());
- $('coming').textContent=next?next.day.slice(5).replace('-','.')+' '+next.start.slice(11,16)+'　'+next.title:'暂无已确认的新行程'
+ $('coming').textContent=next?next.day.slice(5).replace('-','.')+' '+next.start.slice(11,16)+'　'+next.title:'暂无已确认的新行程';
+ $('coming').previousElementSibling.textContent=next?.team?'近期公演 · H 队排期':'近期行程'
 }
 const cal=document.createElement('div');cal.className='calendar';
-schedule.querySelector('h2').after(cal);
+$('scopes').after(cal);
 const calBody=el(cal,'div',''),agenda=el(cal,'div','');agenda.className='agenda';
 const topRow=el(calBody,'div','');topRow.className='row';
 const back=el(topRow,'button','‹'),monthTitle=el(topRow,'strong',''),forward=el(topRow,'button','›');
@@ -275,9 +276,10 @@ function monthShift(n){const d=new Date(monthView+'-01T00:00:00Z');d.setUTCMonth
 back.onclick=()=>monthShift(-1);forward.onclick=()=>monthShift(1);resetMonth.onclick=()=>{monthView=today.slice(0,7);drawCalendar()};
 function exportEvent(x){
  const utc=t=>new Date(t).toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';
- const summary=('郑柯炜 · '+x.title).replace(/\\/g,'\\\\').replace(/[,;]/g,'\\$&').replace(/[\r\n]+/g,' ');
- const data=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//KK//Schedule//CN','BEGIN:VEVENT','UID:kk-'+utc(x.start)+'@zhengkeweitop','DTSTAMP:'+utc(Date.now()),'DTSTART:'+utc(x.start),...(x.end?['DTEND:'+utc(x.end)]:[]),'SUMMARY:'+summary,'END:VEVENT','END:VCALENDAR',''].join('\r\n');
- const link=document.createElement('a');link.href=URL.createObjectURL(new Blob([data],{type:'text/calendar;charset=utf-8'}));link.download='郑柯炜-'+x.day+'.ics';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),3000)
+ const name=x.team?'H队公演':'郑柯炜';
+ const escape=s=>s.replace(/\\/g,'\\\\').replace(/[,;]/g,'\\$&').replace(/[\r\n]+/g,' ');
+ const data=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//KK//Schedule//CN','BEGIN:VEVENT','UID:'+(x.team?'hii':'kk')+'-'+utc(x.start)+'@zhengkeweitop','DTSTAMP:'+utc(Date.now()),'DTSTART:'+utc(x.start),...(x.end?['DTEND:'+utc(x.end)]:[]),'SUMMARY:'+escape(name+' · '+x.title),...(x.venue?['LOCATION:'+escape(x.venue)]:[]),'END:VEVENT','END:VCALENDAR',''].join('\r\n');
+ const link=document.createElement('a');link.href=URL.createObjectURL(new Blob([data],{type:'text/calendar;charset=utf-8'}));link.download=name+'-'+x.start.slice(0,16).replace(':','')+'.ics';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),3000)
 }
 function prepareEvent(x){
  const action=el(x.node.lastElementChild,'button','＋ 加入日历');action.onclick=()=>exportEvent(x);
@@ -285,56 +287,69 @@ function prepareEvent(x){
  x.node.remove()
 }
 events.forEach(prepareEvent);
-let selectedDay='';
+let selectedDay='',scope='all';
+for(const b of $('scopes').children)b.onclick=()=>{
+ scope=b.dataset.scope;
+ for(const item of $('scopes').children)item.setAttribute('aria-pressed',item===b);
+ drawCalendar()
+};
 function drawCalendar(selected=''){
  selectedDay=selected;
  grid.replaceChildren();agenda.replaceChildren();
  const [y,m]=monthView.split('-').map(Number);
  monthTitle.textContent=y+' 年 '+m+' 月';
- const visible=events.filter(x=>x.day.startsWith(monthView));
+ const visible=events.filter(x=>x.day.startsWith(monthView)&&(scope==='all'||(scope==='team'?x.team:!x.team)));
  for(const d of '一二三四五六日')el(grid,'small',d);
  for(let i=0;i<(new Date(Date.UTC(y,m-1,1)).getUTCDay()+6)%7;i++)el(grid,'span','');
  for(let n=1;n<=new Date(Date.UTC(y,m,0)).getUTCDate();n++){
-  const date=monthView+'-'+String(n).padStart(2,'0'),has=visible.some(x=>x.day===date);
+  const date=monthView+'-'+String(n).padStart(2,'0'),entries=visible.filter(x=>x.day===date),has=entries.length;
   const cell=el(grid,has?'button':'span',n);
   if(date===today)cell.classList.add('today');
-  if(has){cell.classList.add('booked');cell.setAttribute('aria-label',date+' 查看行程');cell.onclick=()=>drawCalendar(date===selected?'':date)}
+  if(has){
+   cell.classList.add('booked');
+   if(entries.every(x=>x.team))cell.classList.add('teamDay');
+   if(has>1)cell.classList.add('multi');
+   cell.setAttribute('aria-label',date+' 查看 '+has+' 场行程');cell.onclick=()=>drawCalendar(date===selected?'':date)
+  }
   if(date===selected)cell.classList.add('chosen')
  }
  el(agenda,'label',selected?selected+'　 /　 当日行程':'本月行程　 /　 '+visible.length+' 场');
- if(!visible.length)el(agenda,'p','本月暂无已确认的个人行程。');
+ if(!visible.length)el(agenda,'p',scope==='team'?'本月暂无已公布的 H 队公演。':'本月暂无已确认的行程。');
  for(const x of visible)if(!selected||selected===x.day)agenda.append(x.node)
 }
 showNext();drawCalendar();
-async function loadSchedule(){
+async function loadSchedule(team=false){
  try{
-  const r=await fetch('cloud.json',{cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(45000)});
+  const r=await fetch(team?'shows.json':'cloud.json',{cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(45000)});
   if(!r.ok)return;
   const rows=await r.json();
   if(!Array.isArray(rows))return;
-  const fixed=events.filter(x=>!x.fromFeed);
+  const fixed=events.filter(x=>!x.fromFeed||x.team!==team);
   const added=[];
   for(const row of rows){
-   if(row.member!=='郑柯炜'||!row.title||!row.category)continue;
+   if(!row.title||(team?row.team!=='HII':row.member!=='郑柯炜'||!row.category))continue;
    if(!/^\d{4}-\d\d-\d\d \d\d:\d\d$/.test(row.start)||(row.end&&!/^\d\d:\d\d$/.test(row.end)))continue;
    const day=row.start.slice(0,10),start=row.start.replace(' ','T')+':00+08:00';
    const end=row.end?day+'T'+row.end+':00+08:00':null;
    if(!Number.isFinite(Date.parse(start))||(end&&!(Date.parse(end)>Date.parse(start))))continue;
-   if(fixed.some(x=>x.start===start)||added.some(x=>x.start===start))continue;
+   if(fixed.some(x=>!x.fromFeed&&!team&&x.start===start)||added.some(x=>x.start===start))continue;
    const node=document.createElement('div');node.className='event';
    const date=el(node,'div',''),info=el(node,'div',''),title=row.title;
    el(date,'time',day.slice(5).replace('-','.')).dateTime=start;el(date,'br','');date.append(day.slice(0,4));
-   el(info,'label',row.category+'　·　SNH48-'+row.member);el(info,'h3',title);
-   info.append(row.start.slice(11)+(row.end?'–'+row.end:''));el(node,'div','');
-   const x={node,start,end,day,title,fromFeed:true};prepareEvent(x);added.push(x)
+   if(team)node.classList.add('teamShow');
+   el(info,'label',team?'H 队公演　·　团队排期':row.category+'　·　SNH48-'+row.member);el(info,'h3',title);
+   const venue=team?row.venue:'';
+   info.append(row.start.slice(11)+(row.end?'–'+row.end:'')+(venue?'　·　'+venue:''));el(node,'div','');
+   const x={node,start,end,day,title,fromFeed:true,team,venue};prepareEvent(x);added.push(x)
   }
   events.splice(0,events.length,...fixed,...added);events.sort((a,b)=>a.start.localeCompare(b.start));
   showNext();drawCalendar(selectedDay)
  }catch{ /* 网络不可用时继续显示上一次核实的行程 */ }
 }
 if(location.protocol!=='file:'){
- loadSchedule();
- setInterval(()=>{if(!document.hidden)loadSchedule()},600000)
+ const syncSchedule=()=>{loadSchedule();loadSchedule(true)};
+ syncSchedule();
+ setInterval(()=>{if(!document.hidden)syncSchedule()},600000)
 }
 
 document.querySelectorAll('.accounts button').forEach(button=>{

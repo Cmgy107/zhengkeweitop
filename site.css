@@ -8,7 +8,7 @@ a:hover,button:hover{color:var(--red);border-color:#f18fa1}
 button:disabled{cursor:default}
 :focus-visible{outline:3px solid #db3551;outline-offset:3px}
 [hidden]{display:none!important}
-.red,#cheer,#chips [aria-pressed=true],#styles [aria-pressed=true]{border-color:transparent;background:var(--red);color:white;font-weight:600}
+.red,#cheer,#chips [aria-pressed=true],#styles [aria-pressed=true],#scopes [aria-pressed=true]{border-color:transparent;background:var(--red);color:white;font-weight:600}
 .red:hover,#cheer:hover{background:#b50c2b;color:white}
 #cheer:disabled{color:#a90e2c;background:var(--tint);border-color:#ffd5df}
 .wrap{width:min(90%,1160px);margin:auto}
@@ -221,7 +221,15 @@ progress{position:absolute;bottom:0;width:100%;height:6px;accent-color:#ff384b}.
  .art em{left:5px;top:6px}.art span{font-size:11px;right:5px}
 }
 
-/* 个人行程 */
+/* 个人行程与 H 队公演 */
+#scopes{display:flex;gap:8px;margin:20px 0}
+#scopes button{font-size:14px;padding:9px clamp(12px,2vw,20px)}
+.monthgrid .multi{position:relative}
+.monthgrid .multi:after{content:"";position:absolute;width:5px;height:5px;border-radius:50%;background:#9660c6;bottom:3px;left:calc(50% - 2.5px)}
+.event.teamShow{border-color:#e4dbf5;background:#fdfbff}
+.event.teamShow :is(label,time,button){color:#694399}
+.event>div:first-child{white-space:nowrap}
+.event>div:nth-child(2){min-width:0;overflow-wrap:anywhere}
 .calendar{display:grid;grid-template-columns:minmax(310px,36%) 1fr;gap:34px;margin:27px 0;align-items:start}
 .calendar>div:first-child,.event,.accounts article,.news-card,.dates>div,.showcase a,#letter{background:white;border:1px solid var(--line);border-radius:16px;padding:22px}
 .calendar .row button,.thisMonth{padding:3px 13px}
@@ -229,12 +237,13 @@ progress{position:absolute;bottom:0;width:100%;height:6px;accent-color:#ff384b}.
 .monthgrid{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;gap:5px;margin:18px 0}
 .monthgrid>*{padding:0;line-height:39px;margin:0;border:0}
 .monthgrid .booked{background:#ffe4e8;color:#a91531;font-weight:700}
+.monthgrid .teamDay{background:#f1eaff;color:#6745a1}
 .monthgrid .chosen,.monthgrid .booked:hover{background:var(--red);color:white}
 .monthgrid .today{outline:1px solid var(--red);border-radius:22px}
 .thisMonth{font-size:13px}
 .event{display:flex;align-items:center;gap:22px;margin:14px 0;color:var(--muted);font-size:14px}
 .event time{font:bold 34px Georgia;color:var(--red)}
-.event h3{font-size:20px;margin:5px 0;color:var(--ink)}
+.event h3{font-size:20px;margin:5px 0;color:var(--ink);line-height:1.5;text-wrap:balance}
 .event div:last-child{margin-left:auto}
 .event a{display:block;color:var(--red);padding:6px}
 .event button{font-size:13px;padding:8px 13px;white-space:nowrap;color:var(--red)}

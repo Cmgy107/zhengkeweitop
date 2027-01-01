@@ -1,4 +1,7 @@
 const roomPhotos = [
+  {"key": "20261231-225920", "style": "华丽舞台", "url": "https://kd48-nosdn.yunxinsvr.com/NDA5MzEwOA==/bmltYV8zMzE0ODgxMjE3OThfMTc5ODY1MTQ4NTQyMV8wM2FlNmY0ZS0wOWRlLTQ2YjUtYTMwYi1hNDU2MjU3NzUxNWE="},
+  {"key": "20261223-141048", "style": "清新日常", "url": "https://kd48-nosdn.yunxinsvr.com/NDA5MzEwOA==/bmltYV8zMzE0ODgxMjE3OThfMTc5NzkyODgwMTA4MF9lYzRlYmNlZC00NjY4LTRmYWItYjUyOS01ZjI4Nzc1MWI3YzI="},
+  {"key": "20261220-131345", "style": "俏皮贴纸", "url": "https://kd48-nosdn.yunxinsvr.com/NDA5MzEwOA==/bmltYV8zMzE0ODgxMjE3OThfMTc5NzY5MjYyOTAzMV9jZjdmYjEyMi1hYTBhLTQ5ZGEtYWI0ZS0wMGE5M2VkNWY4MDg="},
   {"key": "20261219-230343", "style": "清新日常", "url": "https://kd48-nosdn.yunxinsvr.com/NDA5MzEwOA==/bmltYV8zMzE0ODgxMjE3OThfMTc5NzU3MDc5NjM5N180YWExZTQ2Zi1lM2QzLTQ1M2UtOWQ2OC0xZDA1NjgxZTkxMGY="},
   {"key": "20261215-210011", "style": "甜美少女", "url": "https://kd48-nosdn.yunxinsvr.com/NDA5MzEwOA==/bmltYV8zMzE0ODgxMjE3OThfMTc5NzI0MjQwNjc5OF8zMmVhNDg4YS0wNWI1LTQ0M2YtOTNmYy01YmY1MjA1ZWU3NWU="},
   {"key": "20261212-175154", "style": "清新日常", "url": "https://kd48-nosdn.yunxinsvr.com/NDA5MzEwOA==/bmltYV8zMzE0ODgxMjE3OThfMTc5NzAyMzY0NTczOF85Y2YxMjAwNS1hZTViLTQwMmEtOTMzYi0xOWMzYmI2MmMxZmE="},
