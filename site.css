@@ -50,7 +50,7 @@ h1 svg{position:absolute;top:-7%;left:100%;width:.52em;fill:none;stroke:var(--re
 .en{width:fit-content;color:var(--red);font:italic clamp(36px,3.6vw,53px)/1.35 "Segoe Script","Snell Roundhand","Brush Script MT",Georgia,serif;transform:rotate(-5deg);margin:0 0 0 4px;letter-spacing:-.04em}
 .bio p{color:#65545a;gap:17px;letter-spacing:.04em;margin:28px 0 32px}
 .bio p span{gap:8px}
-.bio p span:after,.homeScore i{content:"";width:1px;height:14px;background:#dcc7cd;margin-left:9px}
+.bio p span:after{content:"";width:1px;height:14px;background:#dcc7cd;margin-left:9px}
 .actions{justify-content:flex-start;gap:14px}
 .actions>*{height:52px;display:inline-flex;align-items:center;justify-content:center;gap:12px;white-space:nowrap}
 #watch{padding-inline:27px;box-shadow:0 7px 18px #c6173830}
@@ -72,16 +72,14 @@ h1 svg{position:absolute;top:-7%;left:100%;width:.52em;fill:none;stroke:var(--re
 #thumbs button[aria-pressed=true],#thumbs button:hover{box-shadow:0 0 0 2px var(--red)}
 #thumbs img{position:absolute;width:175%;height:auto;left:-37.5%;top:-4%}
 #home{display:flow-root}
-.brief{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:30px auto;background:white;border:1px solid var(--line);border-radius:20px;box-shadow:0 8px 30px #74283d08;padding:24px 0}
-.brief a{display:flex;align-items:center;min-width:0;gap:16px;padding:0 clamp(18px,2.4vw,35px)}
-.brief a+a{border-left:1px solid var(--line)}
+.brief{margin:26px auto;background:white;border:1px solid var(--line);border-radius:20px;box-shadow:0 8px 30px #74283d08}
+.brief a{display:flex;align-items:center;gap:16px;padding:18px clamp(18px,2.4vw,35px)}
+#feature[href="#news"] svg:first-child,#feature[href="#schedule"] svg:nth-child(2){display:none}
 .brief .icon{width:48px;height:48px;padding:12px;color:var(--red);background:var(--tint);border-radius:50%}
-.brief div{min-width:0;flex:1}
-.brief small{margin:0 0 5px}
-.brief small:after{content:"↗";float:right;font-size:15px}
-.brief strong{display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;font-weight:600}
-.homeScore b{color:var(--red);font:700 18px Arial}
-.homeScore i{display:inline-block;margin:0 7px;vertical-align:middle}
+.brief div{min-width:0;flex:1;display:flex;align-items:center;gap:22px}
+.brief small{margin:0;flex:none;color:var(--red);font-weight:600}
+.brief a:after{content:"→";color:var(--red);font-size:20px}
+.brief strong{display:block;overflow-wrap:anywhere;font-weight:600}
 
 @media(max-width:1050px){
  .wrap{width:92%}
@@ -94,6 +92,7 @@ h1 svg{position:absolute;top:-7%;left:100%;width:.52em;fill:none;stroke:var(--re
 @media(max-width:900px){
  header{top:-60px}
  .bar{height:auto;flex-wrap:wrap;padding-top:12px;gap:6px}
+ .bar:has(#cheer[hidden]) .brand{margin-inline:auto}
  nav{width:100%;order:3;gap:2px;justify-content:space-between}
  nav a{flex:auto;text-align:center}
  nav a[aria-current]:after{bottom:4px}
@@ -102,8 +101,7 @@ h1 svg{position:absolute;top:-7%;left:100%;width:.52em;fill:none;stroke:var(--re
  h1{font-size:8.5vw}
  .actions{gap:9px}
  .actions>*,.actions a,#watch{padding-inline:18px;height:46px;font-size:14px}
- .brief .icon{display:none}
- .brief{padding:18px 0;margin:22px auto}
+ .brief{margin:22px auto}
 }
 @media(max-width:700px){
  .brand{font-size:16px}
@@ -135,12 +133,10 @@ h1 svg{position:absolute;top:-7%;left:100%;width:.52em;fill:none;stroke:var(--re
  .actions{gap:12px}
  .actions a,#watch{padding-inline:clamp(18px,6vw,40px)}
  #signal{font-size:12px;margin:12px 6% 0}
- .brief{display:block;margin:8px auto 24px;padding:0 16px;border-radius:16px}
- .brief a{padding:15px 0;gap:15px}
- .brief a+a{border-left:none;border-top:1px solid var(--line)}
- .brief .icon{display:block}
+ .brief{margin:8px auto 24px;border-radius:16px}
+ .brief a{padding:15px;gap:12px}
+ .brief div{display:block}
  .brief small{margin:0 0 2px;font-size:12px}
- .brief strong{white-space:normal;overflow-wrap:anywhere}
  footer{font-size:11px}
 }
 @media(min-width:501px) and (max-width:700px){.visual{right:calc(34% - 235px)}}
@@ -298,7 +294,8 @@ progress{position:absolute;bottom:0;width:100%;height:6px;accent-color:#ff384b}.
 .showcase b{display:inline-block;margin-top:9px}
 .showcase a:hover{border-color:#f18fa1}
 @media(max-width:780px){.showcase{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.showcase h3{font-size:16px}.showcase a{font-size:12px}.showcase img{height:26vw}}
-.showcase img[src$="kk-1.webp"],.showcase img[src$="kk-3.webp"]{object-position:50% 9%}.showcase img[src$="st6.jpg"]{object-position:center}
+@media(max-width:360px){.showcase h3{font-size:14px}}
+.showcase img[src$="kk-1.webp"],.showcase img[src$="kk-3.webp"]{object-position:50% 9%}
 
 /* 柯家军留言板 */
 #board{font-size:16px}#board h2{margin-bottom:28px}

@@ -276,6 +276,7 @@ const panels=[...document.querySelectorAll('main>section')];
 function route(){
  const hash=location.hash.slice(1),id=hash==='weibo'?'news':panels.some(x=>x.id===hash)?hash:'home';
  for(const panel of panels)panel.hidden=panel.id!==id;
+ $('cheer').hidden=id==='home';
  const links=document.querySelectorAll('nav a');
  for(const link of links){
   if(link.hash==='#'+id){link.setAttribute('aria-current','page');document.title=(id==='board'?$('boardTitle'):link).textContent+' · 郑柯炜资料站'}
@@ -302,14 +303,25 @@ const events=[...schedule.querySelectorAll('.event')].map(node=>{
  const start=node.querySelector('time').dateTime,title=node.querySelector('h3').textContent;
  return {node,start,title,day:start.slice(0,10)}
 }).sort((a,b)=>a.start.localeCompare(b.start));
+// 未指定截止时间的公开消息，从发布日北京时间零点起展示七天。
+const updates=[...document.querySelectorAll('#news .news-card')].map(node=>{
+ const day=node.querySelector('time').dateTime,start=Date.parse(day+'T00:00:00+08:00');
+ const end=node.dataset.until?Date.parse(node.dataset.until):start+7*86400000;
+ return {day,start,end,title:node.querySelector('span').textContent}
+}).sort((a,b)=>b.start-a.start);
 let nextTimer;
 function showNext(){
  clearTimeout(nextTimer);
- const now=Date.now(),next=events.find(x=>Date.parse(x.end||x.start)>now);
+ const now=Date.now(),news=updates.find(x=>x.start<=now&&now<x.end);
+ const next=events.find(x=>Date.parse(x.end||x.start)>now);
  const active=next&&Date.parse(next.start)<=now;
- $('coming').textContent=next?next.day.slice(5).replace('-','.')+' '+next.start.slice(11,16)+'　'+next.title:'暂无已确认的新行程';
- $('coming').previousElementSibling.textContent=active?'正在进行':next?.team?'近期公演 · H 队排期':'近期行程';
- if(next)nextTimer=setTimeout(showNext,Math.min(Date.parse(active?next.end:next.start)-now,2147483647))
+ $('feature').href=news?'#news':'#schedule';
+ $('featureKind').textContent=news?'公开动态':active?'正在进行':next?.team?'近期公演 · H 队排期':'近期行程';
+ $('coming').textContent=news?news.day.slice(5).replace('-','.')+'　'+news.title:
+  next?next.day.slice(5).replace('-','.')+' '+next.start.slice(11,16)+'　'+next.title:'暂无已确认的新行程';
+ const changeAt=news?news.end:next?Date.parse(active?next.end:next.start):Infinity;
+ const deadline=Math.min(changeAt,...updates.filter(x=>x.start>now).map(x=>x.start));
+ if(Number.isFinite(deadline))nextTimer=setTimeout(showNext,Math.min(deadline-now,2147483647))
 }
 window.addEventListener('pageshow',showNext);
 window.addEventListener('hashchange',showNext);
