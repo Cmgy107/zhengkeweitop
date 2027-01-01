@@ -52,7 +52,13 @@ function render(){
   else el(c,'i',x.kind===2?'FM 10.06':x.date.slice(5,10).replace('-','.'));
   el(c,'em',x.kind===2?'电台':'视频');el(c,'span',x.duration);el(c,'b','▶');
   if(state.at){const bar=el(c,'progress','');bar.max=state.total||state.at;bar.value=state.at}
-  el(b,'strong',x.title);el(b,'time',x.date.slice(0,16)+(state.at?' · 续播 '+Math.floor(state.at/60)+':'+String(state.at%60).padStart(2,'0'):''));
+  el(b,'strong',x.title);
+  const theme=window.replayThemes?.[x.id];
+  if(theme){
+   const details=el(a,'details',''),summary=el(details,'summary','');
+   details.className='theme';el(summary,'b','本场主题');el(summary,'span',theme)
+  }
+  el(a,'time',x.date.slice(0,16)+(state.at?' · 续播 '+Math.floor(state.at/60)+':'+String(state.at%60).padStart(2,'0'):''));
   b.onclick=()=>play(x);
   const fav=el(a,'button',state.fav?'♥':'♡');fav.className='fav';fav.title=state.fav?'取消收藏':'收藏';fav.setAttribute('aria-label',fav.title+' '+x.title);
   fav.onclick=()=>{state.fav=!state.fav;saved[x.id]=state;storeLibrary();render()}
@@ -106,7 +112,7 @@ async function refresh(){
  await check();$('refresh').disabled=false
 }
 $('watch').onclick=()=>play(on||rows[0]);$('refresh').onclick=refresh;
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){check();showNext()}});
 render();refresh();setInterval(()=>{if(!document.hidden)check()},90000);
 const player=$('player'),v=$('video'),box=$('lines');
 let hls=null,ticket=0,comments=[],visible=[],active=-1;
@@ -296,11 +302,17 @@ const events=[...schedule.querySelectorAll('.event')].map(node=>{
  const start=node.querySelector('time').dateTime,title=node.querySelector('h3').textContent;
  return {node,start,title,day:start.slice(0,10)}
 }).sort((a,b)=>a.start.localeCompare(b.start));
+let nextTimer;
 function showNext(){
- const next=events.find(x=>Date.parse(x.start)>=Date.now());
+ clearTimeout(nextTimer);
+ const now=Date.now(),next=events.find(x=>Date.parse(x.end||x.start)>now);
+ const active=next&&Date.parse(next.start)<=now;
  $('coming').textContent=next?next.day.slice(5).replace('-','.')+' '+next.start.slice(11,16)+'　'+next.title:'暂无已确认的新行程';
- $('coming').previousElementSibling.textContent=next?.team?'近期公演 · H 队排期':'近期行程'
+ $('coming').previousElementSibling.textContent=active?'正在进行':next?.team?'近期公演 · H 队排期':'近期行程';
+ if(next)nextTimer=setTimeout(showNext,Math.min(Date.parse(active?next.end:next.start)-now,2147483647))
 }
+window.addEventListener('pageshow',showNext);
+window.addEventListener('hashchange',showNext);
 const cal=document.createElement('div');cal.className='calendar';
 $('scopes').after(cal);
 const calBody=el(cal,'div',''),agenda=el(cal,'div','');agenda.className='agenda';
@@ -370,9 +382,9 @@ async function loadSchedule(team=false){
    el(info,'label',team?'H 队公演　·　团队排期':row.category+'　·　SNH48-'+row.member);el(info,'h3',title);
    const venue=team?row.venue:'';
    info.append(row.start.slice(11)+(row.end?'–'+row.end:'')+(venue?'　·　'+venue:''));el(node,'div','');
-   const x={node,start,day,title,fromFeed:true,team};prepareEvent(x);added.push(x)
+   const x={node,start,end,day,title,fromFeed:true,team};prepareEvent(x);added.push(x)
   }
-  events.splice(0,events.length,...fixed,...added);events.sort((a,b)=>a.start.localeCompare(b.start));
+  events.splice(0,events.length,...fixed,...added);events.sort((a,b)=>a.start.localeCompare(b.start)||Number(!!a.team)-Number(!!b.team));
   showNext();drawCalendar(selectedDay)
  }catch{ /* 网络不可用时继续显示上一次核实的行程 */ }
 }
