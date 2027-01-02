@@ -155,6 +155,7 @@ h1 svg{position:absolute;top:-7%;left:100%;width:.52em;fill:none;stroke:var(--re
 #gallery button{position:relative;border-radius:12px;overflow:hidden;border:none;padding:0;aspect-ratio:3/4;background:var(--tint)}
 #gallery img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 24%;transition:transform .3s}
 #gallery button:hover img{transform:scale(1.04)}
+#gallery em{position:absolute;top:7px;left:7px;color:white;font-style:normal;font-size:12px;line-height:1.6;background:#21181c99;border-radius:12px;padding:1px 7px}
 #gallery span{position:absolute;bottom:0;left:0;width:100%;text-align:left;color:#fff;padding:24px 12px 10px;background:linear-gradient(transparent,#180b13a6);font:13px Arial;letter-spacing:.04em}
 
 /* 照片大图与播放器 */
@@ -166,16 +167,19 @@ dialog input::placeholder{color:#c9b6bc}
 #light{width:fit-content;max-width:96vw;text-align:center}
 #large{display:block;max-height:70vh;max-width:82vw;margin:14px auto;border-radius:4px}
 #light button{padding:7px 12px}
-.photoLinks{font-size:14px;color:#e2c4ca;display:flex;align-items:center;justify-content:space-between;gap:10px}
-.photoLinks a{color:#ffb3bf;padding:6px 0}
-.photoLinks a:hover{text-decoration:underline}
+.photoLinks,.photoOrigin{font-size:14px;color:#e2c4ca;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.photoOrigin{font-size:13px;text-align:left;flex-wrap:wrap;gap:0 8px}
+.photoLinks a,.photoOrigin a{color:#ffb3bf;padding:6px 0}
+.photoLinks a:hover,.photoOrigin a:hover{text-decoration:underline}
 @media(max-width:960px){#gallery{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}#styles button{padding-inline:11px}}
 @media(max-width:680px){
  #styles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 5px;margin:12px 0 18px}
  #styles button{padding:9px 2px;font-size:14px}
  #gallery{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
  #gallery button{border-radius:6px}#gallery span{font-size:12px;letter-spacing:0;padding:18px 6px 6px}
+ #gallery em{top:4px;left:4px;font-size:10px;padding:0 5px}
  #light{padding:12px}#light .row{gap:5px;font-size:13px}#light button{padding:8px}
+ .photoOrigin{font-size:12px}
  #large{max-width:85vw;max-height:68svh}
 }
 @media(max-width:360px){#styles button{font-size:13px}#light button{padding:7px 5px}.photoLinks{font-size:13px}}

@@ -22,30 +22,40 @@ jobs:
         id: shows
         continue-on-error: true
         run: python .github/sync_shows.py
-      - name: Public room photos
-        id: photos
-        continue-on-error: true
+      - name: Photo encoder
         run: |
           if ! command -v ffmpeg >/dev/null; then
             sudo apt-get update -qq
             sudo apt-get install -y --no-install-recommends ffmpeg
           fi
-          python .github/sync_photos.py
+      - name: Public room photos
+        id: photos
+        continue-on-error: true
+        run: python .github/sync_photos.py
+      - name: Public Weibo photos
+        id: weibo
+        continue-on-error: true
+        run: python .github/sync_photos.py --weibo
       - name: Publish changed data
         env:
           GH_TOKEN: ${{ github.token }}
           SHOWS: ${{ steps.shows.outcome }}
           PHOTOS: ${{ steps.photos.outcome }}
+          WEIBO: ${{ steps.weibo.outcome }}
         run: |
           if [ "$SHOWS" = success ]; then git add -- shows.json; fi
-          if [ "$PHOTOS" = success ]; then git add -- album.js assets/album assets/thumbs/album .github/photos.last; fi
+          if [ "$PHOTOS" = success ]; then git add -- .github/photos.last; fi
+          if [ "$WEIBO" = success ]; then git add -- .github/weibo.checked; fi
+          if [ "$PHOTOS" = success ] || [ "$WEIBO" = success ]; then
+            git add -- album.js assets/album assets/thumbs/album
+          fi
           if ! git diff --cached --quiet; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git commit -m "同步 H 队公演和郑柯炜公开房间照片"
+            git commit -m "同步 H 队公演和郑柯炜公开照片"
             git push
             if ! git diff --quiet HEAD^ HEAD -- shows.json album.js; then
               gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"
             fi
           fi
-          test "$SHOWS" = success && test "$PHOTOS" = success
+          test "$SHOWS" = success && test "$PHOTOS" = success && test "$WEIBO" = success

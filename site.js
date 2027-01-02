@@ -197,8 +197,15 @@ async function play(x){
  else status('此直播格式需要在口袋48客户端观看。')
  }catch{status('未获取到公开播放地址，请稍后重试。');if(!comments.length)box.textContent='暂无弹幕'}
 }
-let photos=typeof roomPhotos==='undefined'?[]:roomPhotos;
 const photoGroups=['全部','清新日常','甜美少女','青春学院','甜酷个性','华丽舞台','俏皮贴纸'];
+function validPhoto(p){
+ if(!p||!photoGroups.includes(p.style))return false;
+ if(!p.source||p.source==='口袋48')return /^\d{8}-\d{6}$/.test(p.key)&&!p.post&&/^https:\/\/kd48-nosdn\.yunxinsvr\.com\/[\w+=/-]+$/.test(p.url);
+ const key=/^\d{8}-\d{6}-w(\d{15,20})-\d{2}$/.exec(p.key);
+ return p.source==='微博'&&key&&p.post==='https://www.sina.cn/news/detail/'+key[1]+'.html'&&
+  /^https:\/\/wx[1-4]\.sinaimg\.cn\/large\/[a-zA-Z0-9]+\.jpg$/.test(p.url)
+}
+let photos=typeof roomPhotos==='undefined'?[]:roomPhotos.filter(validPhoto);
 const photoPath=p=>'assets/album/'+p.key+'.jpg';
 const shotDate=p=>p.key.slice(0,8).replace(/^(\d{4})(\d{2})(\d{2})$/,'$1.$2.$3');
 let album=[],index=0;
@@ -210,6 +217,9 @@ function show(i){
  $('large').alt='郑柯炜 · '+p.style+' · '+shotDate(p);
  $('caption').textContent=p.style+'　'+(index+1)+' / '+album.length;
  $('photoDate').textContent=shotDate(p);
+ $('photoOrigin').textContent=p.post?'来源　微博 · '+p.author:'来源　口袋48 · 郑柯炜房间';
+ $('photoPost').hidden=!p.post;
+ if(p.post)$('photoPost').href=p.post;else $('photoPost').removeAttribute('href');
  $('savePic').href=photoPath(p);$('savePic').download='郑柯炜-'+p.style+'-'+p.key+'.jpg';
  $('source').href=p.url;
  if(!$('light').open)$('light').showModal()
@@ -227,8 +237,10 @@ function appendPhotos(count=batchSize){
  for(let i=start;i<end;i++){
   const p=album[i];
   const b=el($('gallery'),'button',''),img=el(b,'img','');
-  img.alt='郑柯炜 · '+p.style+' · '+shotDate(p);
+  const source=p.source||'口袋48';
+  img.alt='郑柯炜 · '+p.style+' · '+shotDate(p)+' · '+source;
   preview(img,'album/'+p.key);
+  el(b,'em',source).setAttribute('aria-hidden','true');
   const caption=el(b,'span',shotDate(p));caption.setAttribute('aria-hidden','true');
   b.onclick=()=>show(i)
  }
@@ -253,7 +265,7 @@ async function refreshAlbum(){
   const data=(await r.text()).trim().match(/^const roomPhotos\s*=\s*(\[[\s\S]*\]);?$/);
   if(!data||$('light').open)return;
   const list=JSON.parse(data[1]);
-  if(!list.length||!list.every(p=>/^\d{8}-\d{6}$/.test(p.key)&&photoGroups.includes(p.style)&&p.url.startsWith('https://kd48-nosdn.yunxinsvr.com/')))return;
+  if(!Array.isArray(list)||!list.length||!list.every(validPhoto))return;
   if(JSON.stringify(list)===JSON.stringify(photos))return;
   photos=list;
   selectStyle($('styles').querySelector('[aria-pressed=true]').dataset.style,Math.max(batchSize,$('gallery').childElementCount))
